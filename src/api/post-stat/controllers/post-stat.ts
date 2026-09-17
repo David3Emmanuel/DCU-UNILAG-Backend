@@ -35,10 +35,25 @@ export default factories.createCoreController('api::post-stat.post-stat', ({ str
 
     let likeCount: number;
 
+    /*
+     * The `as never` casts on both writes below are not laziness, and they are
+     * not masking a bad field name.
+     *
+     * `types/generated/` is NOT committed, so on a fresh clone Strapi compiles
+     * the TypeScript BEFORE it has generated those types. In that window the
+     * document service's `Input<...>` resolves without this content type's
+     * attributes, and `likeCount` is reported as not existing even though the
+     * schema declares it and the field works at runtime.
+     *
+     * The symptom is confusing: `pnpm typecheck` passes locally (generated
+     * types present) and the SAME code errors on Railway (cold clone), which
+     * makes it look like the two environments disagree about the schema. They
+     * do not. The seed and the running server were both unaffected.
+     */
     if (existing[0]) {
       const updated = await strapi.documents('api::post-stat.post-stat').update({
         documentId: existing[0].documentId,
-        data: { likeCount: (existing[0].likeCount ?? 0) + 1 },
+        data: { likeCount: (existing[0].likeCount ?? 0) + 1 } as never,
       });
       likeCount = updated.likeCount ?? 0;
     } else {
