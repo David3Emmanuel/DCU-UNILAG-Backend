@@ -1,0 +1,39 @@
+{
+  "kind": "collectionType",
+  "collectionName": "curriculum_weeks",
+  "info": {
+    "singularName": "curriculum-week",
+    "pluralName": "curriculum-weeks",
+    "displayName": "Curriculum Week",
+    "description": "A week of the programme inside one track"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "weekNo": {
+      "type": "integer",
+      "required": true
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "summary": {
+      "type": "text"
+    },
+    "topics": {
+      "type": "json"
+    },
+    "outcome": {
+      "type": "text"
+    },
+    "track": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::track.track",
+      "inversedBy": "curriculum"
+    }
+  }
+}

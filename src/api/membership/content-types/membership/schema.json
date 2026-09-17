@@ -1,0 +1,47 @@
+{
+  "kind": "collectionType",
+  "collectionName": "memberships",
+  "info": {
+    "singularName": "membership",
+    "pluralName": "memberships",
+    "displayName": "Membership",
+    "description": "Binds a person to a cohort with a track and a status"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "person": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::person.person",
+      "inversedBy": "memberships"
+    },
+    "cohort": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::cohort.cohort",
+      "inversedBy": "memberships"
+    },
+    "track": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::track.track"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["applicant", "active", "alumni", "withdrawn"],
+      "default": "applicant"
+    },
+    "joinedAt": {
+      "type": "datetime"
+    },
+    "leftAt": {
+      "type": "datetime"
+    },
+    "challengeZeroPassedAt": {
+      "type": "datetime"
+    }
+  }
+}

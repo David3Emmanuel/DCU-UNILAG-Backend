@@ -1,0 +1,36 @@
+{
+  "kind": "collectionType",
+  "collectionName": "review_events",
+  "info": {
+    "singularName": "review-event",
+    "pluralName": "review-events",
+    "displayName": "Review Event",
+    "description": "APPEND-ONLY audit trail. Every status change writes one row. This is the record when a team disputes a decision."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "registration": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::event-registration.event-registration",
+      "inversedBy": "reviewEvents"
+    },
+    "actor": {
+      "type": "string",
+      "required": true
+    },
+    "fromStatus": {
+      "type": "string"
+    },
+    "toStatus": {
+      "type": "string",
+      "required": true
+    },
+    "note": {
+      "type": "text"
+    }
+  }
+}

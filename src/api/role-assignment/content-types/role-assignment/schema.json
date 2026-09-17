@@ -1,0 +1,52 @@
+{
+  "kind": "collectionType",
+  "collectionName": "role_assignments",
+  "info": {
+    "singularName": "role-assignment",
+    "pluralName": "role-assignments",
+    "displayName": "Role Assignment",
+    "description": "The whole permission system. One row per role held, scoped to global/cohort/track/event."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "account": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::account.account",
+      "inversedBy": "roleAssignments"
+    },
+    "role": {
+      "type": "enumeration",
+      "enum": [
+        "admin",
+        "training_lead",
+        "track_lead",
+        "tutor",
+        "facilitator",
+        "class_rep",
+        "mentor",
+        "member",
+        "event_judge"
+      ],
+      "required": true
+    },
+    "scopeType": {
+      "type": "enumeration",
+      "enum": ["global", "cohort", "track", "event"],
+      "default": "global",
+      "required": true
+    },
+    "scopeId": {
+      "type": "string"
+    },
+    "grantedAt": {
+      "type": "datetime"
+    },
+    "revokedAt": {
+      "type": "datetime"
+    }
+  }
+}

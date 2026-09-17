@@ -1,0 +1,43 @@
+{
+  "kind": "collectionType",
+  "collectionName": "sponsor_tiers",
+  "info": {
+    "singularName": "sponsor-tier",
+    "pluralName": "sponsor-tiers",
+    "displayName": "Sponsor Tier",
+    "description": "The sponsorship packages offered to companies"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "name",
+      "required": true
+    },
+    "rank": {
+      "type": "enumeration",
+      "enum": ["title", "gold", "silver", "bronze", "partner"],
+      "required": true
+    },
+    "amount": {
+      "type": "integer"
+    },
+    "slots": {
+      "type": "integer"
+    },
+    "benefits": {
+      "type": "json"
+    },
+    "order": {
+      "type": "integer",
+      "default": 0
+    }
+  }
+}

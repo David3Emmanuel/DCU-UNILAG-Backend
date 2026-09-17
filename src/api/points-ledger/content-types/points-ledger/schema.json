@@ -1,0 +1,47 @@
+{
+  "kind": "collectionType",
+  "collectionName": "points_ledger",
+  "info": {
+    "singularName": "points-ledger",
+    "pluralName": "points-ledger-entries",
+    "displayName": "Points Ledger Entry",
+    "description": "APPEND-ONLY. A member's score is SUM(delta), never a stored column. Never update or delete a row — post a correcting row instead."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "cohort": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::cohort.cohort"
+    },
+    "person": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::person.person"
+    },
+    "delta": {
+      "type": "integer",
+      "required": true
+    },
+    "reason": {
+      "type": "string",
+      "required": true
+    },
+    "sourceType": {
+      "type": "enumeration",
+      "enum": ["challenge", "attendance", "manual", "penalty", "bonus", "event"],
+      "required": true
+    },
+    "sourceId": {
+      "type": "string"
+    },
+    "recordedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::team-member.team-member"
+    }
+  }
+}

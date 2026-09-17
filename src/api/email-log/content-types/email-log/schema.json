@@ -1,0 +1,41 @@
+{
+  "kind": "collectionType",
+  "collectionName": "email_log",
+  "info": {
+    "singularName": "email-log",
+    "pluralName": "email-logs",
+    "displayName": "Email Log",
+    "description": "Cheap insurance against \"we never got the email\""
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "template": {
+      "type": "string",
+      "required": true
+    },
+    "to": {
+      "type": "email",
+      "required": true
+    },
+    "subject": {
+      "type": "string"
+    },
+    "registration": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::event-registration.event-registration"
+    },
+    "providerId": {
+      "type": "string"
+    },
+    "sentAt": {
+      "type": "datetime"
+    },
+    "error": {
+      "type": "text"
+    }
+  }
+}

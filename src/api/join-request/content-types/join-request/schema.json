@@ -1,0 +1,61 @@
+{
+  "kind": "collectionType",
+  "collectionName": "join_requests",
+  "info": {
+    "singularName": "join-request",
+    "pluralName": "join-requests",
+    "displayName": "Join Request",
+    "description": "Public membership requests awaiting approval"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "fullName": {
+      "type": "string",
+      "required": true
+    },
+    "email": {
+      "type": "email",
+      "required": true
+    },
+    "phone": {
+      "type": "string"
+    },
+    "matricNo": {
+      "type": "string"
+    },
+    "department": {
+      "type": "string"
+    },
+    "level": {
+      "type": "enumeration",
+      "enum": ["l100", "l200", "l300", "l400", "l500", "other"]
+    },
+    "trackInterest": {
+      "type": "enumeration",
+      "enum": ["ml", "ds", "de", "da", "undecided"]
+    },
+    "experience": {
+      "type": "enumeration",
+      "enum": ["beginner", "some", "intermediate", "advanced"]
+    },
+    "why": {
+      "type": "text"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["new", "approved", "declined", "waitlist"],
+      "default": "new"
+    },
+    "reviewNote": {
+      "type": "text"
+    },
+    "consentContact": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}
+

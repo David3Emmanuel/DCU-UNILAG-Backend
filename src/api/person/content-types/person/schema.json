@@ -1,0 +1,50 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people",
+  "info": {
+    "singularName": "person",
+    "pluralName": "people",
+    "displayName": "Person",
+    "description": "A human. Exists whether or not they ever log in — e.g. a Datathon registrant who is not a member."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "fullName": {
+      "type": "string",
+      "required": true
+    },
+    "email": {
+      "type": "email",
+      "required": true
+    },
+    "phone": {
+      "type": "string"
+    },
+    "matricNo": {
+      "type": "string"
+    },
+    "departmentName": {
+      "type": "string"
+    },
+    "level": {
+      "type": "enumeration",
+      "enum": ["l100", "l200", "l300", "l400", "l500", "other"]
+    },
+    "account": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::account.account",
+      "mappedBy": "person"
+    },
+    "memberships": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::membership.membership",
+      "mappedBy": "person"
+    }
+  }
+}
+

@@ -1,0 +1,60 @@
+{
+  "kind": "collectionType",
+  "collectionName": "team_members",
+  "info": {
+    "singularName": "team-member",
+    "pluralName": "team-members",
+    "displayName": "Team Member",
+    "description": "Leads, mentors and facilitators who run the community"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "fullName": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "fullName",
+      "required": true
+    },
+    "role": {
+      "type": "string",
+      "required": true
+    },
+    "team": {
+      "type": "enumeration",
+      "enum": ["training", "programs", "sponsorship", "design", "content", "executive"],
+      "required": true
+    },
+    "bio": {
+      "type": "text"
+    },
+    "photo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "linkedin": {
+      "type": "string"
+    },
+    "email": {
+      "type": "email"
+    },
+    "phone": {
+      "type": "string",
+      "private": true
+    },
+    "order": {
+      "type": "integer",
+      "default": 0
+    },
+    "isPublic": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

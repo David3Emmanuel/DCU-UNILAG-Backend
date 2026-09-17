@@ -1,0 +1,83 @@
+{
+  "kind": "singleType",
+  "collectionName": "site_settings",
+  "info": {
+    "singularName": "site-setting",
+    "pluralName": "site-settings",
+    "displayName": "Site Settings",
+    "description": "Global site configuration: mission, stats, socials, contact"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "siteName": {
+      "type": "string",
+      "default": "Data Community UNILAG"
+    },
+    "shortName": {
+      "type": "string",
+      "default": "DCU"
+    },
+    "tagline": {
+      "type": "string"
+    },
+    "mission": {
+      "type": "text"
+    },
+    "aboutStory": {
+      "type": "richtext"
+    },
+    "university": {
+      "type": "string",
+      "default": "University of Lagos"
+    },
+    "location": {
+      "type": "string",
+      "default": "Akoka, Lagos"
+    },
+    "contactEmail": {
+      "type": "email"
+    },
+    "stats": {
+      "type": "json"
+    },
+    "socials": {
+      "type": "json"
+    },
+    "instagramFollowers": {
+      "type": "integer"
+    },
+    "xFollowers": {
+      "type": "integer"
+    },
+    "linkedinFollowers": {
+      "type": "integer"
+    },
+    "cohortSize": {
+      "type": "integer",
+      "default": 100
+    },
+    "logo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images", "files"]
+    },
+    "logoDark": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images", "files"]
+    },
+    "favicon": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "defaultSeo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "kind": "collectionType",
+  "collectionName": "program_sessions",
+  "info": {
+    "singularName": "program-session",
+    "pluralName": "program-sessions",
+    "displayName": "Programme Session",
+    "description": "The calendar claim board: Sunday material drops, Friday challenges, Saturday live sessions. DB is the source of truth; Google Calendar is a subscriber."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "kind": {
+      "type": "enumeration",
+      "enum": ["material", "challenge", "live", "mentorship"],
+      "required": true
+    },
+    "cohort": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::cohort.cohort"
+    },
+    "track": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::track.track",
+      "inversedBy": "sessions"
+    },
+    "weekNo": {
+      "type": "integer"
+    },
+    "scheduledFor": {
+      "type": "datetime",
+      "required": true
+    },
+    "topic": {
+      "type": "string"
+    },
+    "meetingUrl": {
+      "type": "string"
+    },
+    "materialUrl": {
+      "type": "string"
+    },
+    "material": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::resource.resource"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["placeholder", "claimed", "delivered", "missed"],
+      "default": "placeholder"
+    },
+    "claimedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::team-member.team-member"
+    },
+    "claimedAt": {
+      "type": "datetime"
+    },
+    "attendance": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::attendance-record.attendance-record",
+      "mappedBy": "session"
+    }
+  }
+}

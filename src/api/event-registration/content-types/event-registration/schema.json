@@ -1,0 +1,117 @@
+{
+  "kind": "collectionType",
+  "collectionName": "event_registrations",
+  "info": {
+    "singularName": "event-registration",
+    "pluralName": "event-registrations",
+    "displayName": "Event Registration",
+    "description": "One team or one individual entry for an event. The lead is member #1 with isLead=true."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "event": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::event.event",
+      "inversedBy": "registrations"
+    },
+    "type": {
+      "type": "enumeration",
+      "enum": ["team", "individual"],
+      "required": true,
+      "default": "team"
+    },
+    "teamName": {
+      "type": "string"
+    },
+    "teamNameNormalized": {
+      "type": "string",
+      "private": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["draft", "submitted", "query", "confirmed", "ineligible", "withdrawn"],
+      "default": "submitted"
+    },
+    "leadName": {
+      "type": "string"
+    },
+    "leadEmail": {
+      "type": "email"
+    },
+    "leadPhone": {
+      "type": "string"
+    },
+    "themeRank1": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::theme.theme"
+    },
+    "themeRank2": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::theme.theme"
+    },
+    "themeRank3": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::theme.theme"
+    },
+    "attendance": {
+      "type": "enumeration",
+      "enum": ["all", "most", "remote", "unsure"]
+    },
+    "accessibilityNeeds": {
+      "type": "text"
+    },
+    "portfolioLinks": {
+      "type": "text"
+    },
+    "consentSponsorCv": {
+      "type": "boolean",
+      "default": false
+    },
+    "consentMedia": {
+      "type": "boolean",
+      "default": false
+    },
+    "agreeRules": {
+      "type": "boolean",
+      "default": false
+    },
+    "agreeEligibility": {
+      "type": "boolean",
+      "default": false
+    },
+    "agreeDeadlines": {
+      "type": "boolean",
+      "default": false
+    },
+    "editTokenHash": {
+      "type": "string",
+      "private": true
+    },
+    "createdIp": {
+      "type": "string",
+      "private": true
+    },
+    "submittedAt": {
+      "type": "datetime"
+    },
+    "members": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::registration-member.registration-member",
+      "mappedBy": "registration"
+    },
+    "reviewEvents": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::review-event.review-event",
+      "mappedBy": "registration"
+    }
+  }
+}

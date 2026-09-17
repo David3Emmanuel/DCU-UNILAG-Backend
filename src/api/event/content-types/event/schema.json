@@ -1,0 +1,119 @@
+{
+  "kind": "collectionType",
+  "collectionName": "events",
+  "info": {
+    "singularName": "event",
+    "pluralName": "events",
+    "displayName": "Event (registrable)",
+    "description": "A registrable event. The rule set is keyed by kind, so Datathon and DataKnights share one engine."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "name",
+      "required": true
+    },
+    "kind": {
+      "type": "enumeration",
+      "enum": ["datathon", "dataknights", "workshop", "demo_day"],
+      "required": true
+    },
+    "theme": {
+      "type": "string"
+    },
+    "format": {
+      "type": "enumeration",
+      "enum": ["online", "physical", "hybrid"]
+    },
+    "summary": {
+      "type": "richtext"
+    },
+    "opensAt": {
+      "type": "datetime"
+    },
+    "closesAt": {
+      "type": "datetime",
+      "required": true
+    },
+    "startsOn": {
+      "type": "datetime"
+    },
+    "endsOn": {
+      "type": "datetime"
+    },
+    "capacity": {
+      "type": "integer"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["draft", "open", "closed", "archived"],
+      "default": "draft"
+    },
+    "allowsTeams": {
+      "type": "boolean",
+      "default": true
+    },
+    "allowsIndividuals": {
+      "type": "boolean",
+      "default": true
+    },
+    "minTeamSize": {
+      "type": "integer",
+      "default": 2
+    },
+    "maxTeamSize": {
+      "type": "integer",
+      "default": 5
+    },
+    "maxNonDataMembers": {
+      "type": "integer",
+      "default": 1
+    },
+    "requiresTrackDiversity": {
+      "type": "boolean",
+      "default": true
+    },
+    "requiresStudyGroup": {
+      "type": "boolean",
+      "default": true
+    },
+    "showThemes": {
+      "type": "boolean",
+      "default": true
+    },
+    "showAttendanceQuestion": {
+      "type": "boolean",
+      "default": true
+    },
+    "publicEventPage": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::community-event.community-event"
+    },
+    "spansTracks": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::track.track"
+    },
+    "themes": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::theme.theme",
+      "mappedBy": "event"
+    },
+    "registrations": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::event-registration.event-registration",
+      "mappedBy": "event"
+    }
+  }
+}

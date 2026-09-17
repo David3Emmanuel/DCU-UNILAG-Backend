@@ -1,0 +1,27 @@
+{
+  "kind": "collectionType",
+  "collectionName": "post_stats",
+  "info": {
+    "singularName": "post-stat",
+    "pluralName": "post-stats",
+    "displayName": "Post Stat",
+    "description": "Engagement counters for a post"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "likeCount": {
+      "type": "integer",
+      "default": 0,
+      "min": 0
+    },
+    "post": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::post.post",
+      "inversedBy": "postStat"
+    }
+  }
+}

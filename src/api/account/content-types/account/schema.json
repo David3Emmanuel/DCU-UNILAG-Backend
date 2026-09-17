@@ -1,0 +1,44 @@
+{
+  "kind": "collectionType",
+  "collectionName": "accounts",
+  "info": {
+    "singularName": "account",
+    "pluralName": "accounts",
+    "displayName": "Account",
+    "description": "An authentication identity. Magic-link only — no passwords."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "email": {
+      "type": "email",
+      "required": true,
+      "unique": true
+    },
+    "person": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::person.person",
+      "inversedBy": "account"
+    },
+    "lastLoginAt": {
+      "type": "datetime"
+    },
+    "magicLinkTokenHash": {
+      "type": "string",
+      "private": true
+    },
+    "magicLinkExpiresAt": {
+      "type": "datetime",
+      "private": true
+    },
+    "roleAssignments": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::role-assignment.role-assignment",
+      "mappedBy": "account"
+    }
+  }
+}

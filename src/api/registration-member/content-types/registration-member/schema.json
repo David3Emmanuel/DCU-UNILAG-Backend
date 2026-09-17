@@ -1,0 +1,72 @@
+{
+  "kind": "collectionType",
+  "collectionName": "registration_members",
+  "info": {
+    "singularName": "registration-member",
+    "pluralName": "registration-members",
+    "displayName": "Registration Member",
+    "description": "One person on a team roster"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "registration": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::event-registration.event-registration",
+      "inversedBy": "members"
+    },
+    "position": {
+      "type": "integer",
+      "required": true
+    },
+    "isLead": {
+      "type": "boolean",
+      "default": false
+    },
+    "fullName": {
+      "type": "string",
+      "required": true
+    },
+    "email": {
+      "type": "email",
+      "required": true
+    },
+    "phone": {
+      "type": "string"
+    },
+    "matricNo": {
+      "type": "string"
+    },
+    "departmentName": {
+      "type": "string"
+    },
+    "level": {
+      "type": "enumeration",
+      "enum": ["l100", "l200", "l300", "l400", "l500"]
+    },
+    "track": {
+      "type": "enumeration",
+      "enum": ["ml", "ds", "de", "da", "non_data"]
+    },
+    "inStudyGroup": {
+      "type": "boolean",
+      "default": false
+    },
+    "person": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::person.person"
+    },
+    "memberTokenHash": {
+      "type": "string",
+      "private": true
+    },
+    "withdrawnAt": {
+      "type": "datetime"
+    }
+  }
+}
+

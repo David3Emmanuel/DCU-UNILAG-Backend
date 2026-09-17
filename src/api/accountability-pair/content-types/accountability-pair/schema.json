@@ -1,0 +1,41 @@
+{
+  "kind": "collectionType",
+  "collectionName": "accountability_pairs",
+  "info": {
+    "singularName": "accountability-pair",
+    "pluralName": "accountability-pairs",
+    "displayName": "Accountability Pair",
+    "description": "Two members who lose points together if either misses a challenge"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "cohort": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::cohort.cohort"
+    },
+    "personA": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::person.person"
+    },
+    "personB": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::person.person"
+    },
+    "activeFrom": {
+      "type": "date"
+    },
+    "activeTo": {
+      "type": "date"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "kind": "collectionType",
+  "collectionName": "community_events",
+  "info": {
+    "singularName": "community-event",
+    "pluralName": "community-events",
+    "displayName": "Community Event",
+    "description": "Public-facing events: Datathon, DataKnights, workshops, demo days"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "name",
+      "required": true
+    },
+    "kind": {
+      "type": "enumeration",
+      "enum": ["datathon", "dataknights", "workshop", "demo_day", "meetup"],
+      "required": true
+    },
+    "theme": {
+      "type": "string"
+    },
+    "format": {
+      "type": "enumeration",
+      "enum": ["online", "physical", "hybrid"]
+    },
+    "summary": {
+      "type": "text",
+      "required": true
+    },
+    "description": {
+      "type": "richtext"
+    },
+    "coverImage": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "startsOn": {
+      "type": "datetime"
+    },
+    "endsOn": {
+      "type": "datetime"
+    },
+    "registrationOpensAt": {
+      "type": "datetime"
+    },
+    "registrationClosesAt": {
+      "type": "datetime"
+    },
+    "venue": {
+      "type": "string"
+    },
+    "capacity": {
+      "type": "integer"
+    },
+    "registrationOpen": {
+      "type": "boolean",
+      "default": false
+    },
+    "registrationUrl": {
+      "type": "string"
+    },
+    "highlights": {
+      "type": "json"
+    },
+    "prizes": {
+      "type": "json"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["upcoming", "live", "completed", "cancelled"],
+      "default": "upcoming"
+    },
+    "sponsors": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::sponsor.sponsor"
+    }
+  }
+}

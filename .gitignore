@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# builds
+build/
+dist/
+.cache/
+
+# env — never commit secrets
+.env
+.env.*
+!.env.example
+
+# strapi runtime
+.tmp/
+.strapi-cloud.json
+.strapi-updater.json
+
+# generated
+types/generated/
+database/migrations/*.js
+!database/migrations/.gitkeep
+
+# logs
+*.log
+
+# os
+.DS_Store
+Thumbs.db

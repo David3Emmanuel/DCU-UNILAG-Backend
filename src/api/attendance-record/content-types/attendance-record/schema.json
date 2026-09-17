@@ -1,0 +1,49 @@
+{
+  "kind": "collectionType",
+  "collectionName": "attendance_records",
+  "info": {
+    "singularName": "attendance-record",
+    "pluralName": "attendance-records",
+    "displayName": "Attendance Record",
+    "description": "Self-check-in reconciled against the facilitator's mark. Append-only."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "session": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::program-session.program-session",
+      "inversedBy": "attendance"
+    },
+    "person": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::person.person"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["present", "absent", "excused"],
+      "default": "absent"
+    },
+    "markedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::team-member.team-member"
+    },
+    "markedAt": {
+      "type": "datetime"
+    },
+    "selfCheckInAt": {
+      "type": "datetime"
+    },
+    "checkInCode": {
+      "type": "string"
+    },
+    "discrepancyNote": {
+      "type": "text"
+    }
+  }
+}
