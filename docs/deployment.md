@@ -81,13 +81,52 @@ PARTICIPANT_WHATSAPP_URL=<whatsapp group invite>
 `PUBLIC_URL` matters: Strapi builds absolute media URLs from it, and a wrong
 value produces images that 404 in production while working locally.
 
-## 3. Frontend
+## 3. Frontend on Vercel
 
-Any Node host works (Railway, Render, Fly). The project ships a multi-stage
-`Dockerfile`.
+The frontend deploys to **Vercel**. Note that the Dockerfile in the repo is a
+**Railway/Node pattern** (`react-router build` produces `build/server/index.js`,
+served by `react-router-serve`). Vercel does not use it. Vercel runs the app on
+its own runtime and needs to know this is a React Router 7 framework app.
 
-- **Build:** `pnpm install --frozen-lockfile && pnpm build`
-- **Start:** `pnpm start` (serves `build/server/index.js` via `react-router-serve`)
+- **Root directory:** `The-Data-Community-UNILAG-Frontend` if you deploy from the
+  monorepo-ish parent; otherwise the repo root.
+- **Build command:** `pnpm build`
+- **Install command:** `pnpm install --frozen-lockfile`
+- **Output:** Vercel's React Router preset handles `build/client` and
+  `build/server` itself. Do **not** set a Start command.
+
+> **Verify this before you trust it.** React Router 7 SSR on Vercel may need its
+> preset wired into `react-router.config.ts` rather than being auto-detected. If
+> the first deploy 404s or renders nothing, that is the cause, and the fix is
+> adding the Vercel preset to the config, not changing the build command. I have
+> not deployed this and cannot confirm which applies, so treat the framework
+> preset Vercel detects as the thing to check first.
+
+### Environment variables
+
+Set these in **Vercel → Project → Settings → Environment Variables**, for
+Production *and* Preview:
+
+```ini
+VITE_STRAPI_URL=https://<your-railway-strapi-domain>
+PREVIEW_SECRET=<the same 64-hex value as the backend>
+```
+
+`VITE_*` values are **inlined at build time**, so they must be present in the
+build environment. The client's own `SITE_URL` therefore derives from the deploy
+host rather than from a var, which is why `VITE_SITE_URL` is absent above.
+
+`PREVIEW_SECRET` is read at runtime via `process.env`, so it must be a real
+runtime variable, not a build one. It must match the backend exactly or the
+Strapi preview button will 401.
+
+### What the environment does not fix
+
+`app/lib/env.ts` reads `process.env` inside a module that client components
+import. That is guarded, and on Vercel's Node runtime the guard resolves
+correctly. If you later deploy to a pure edge runtime, re-check that file first:
+an undefined `process` there throws during module init and no page hydrates,
+while the server-rendered HTML still looks perfect.
 
 ### Environment variables
 
