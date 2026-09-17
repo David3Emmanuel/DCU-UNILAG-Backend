@@ -1,12 +1,12 @@
 /**
- * Datathon registration rule engine (server — authoritative).
+ * Datathon registration rule engine (server, authoritative).
  *
  * This is the copy that decides. The frontend has a mirror of it in
  * `app/lib/rules.ts` for instant wizard feedback, but every submission is
  * re-evaluated here and this verdict is the one that counts.
  *
  * Rule IDs (H1–H13, S1–S4) trace back to
- * `Datathon Registration Website — Build Spec.md` §6 so a dispute can be
+ * `Datathon Registration Website, Build Spec.md` §6 so a dispute can be
  * resolved by reading the spec rather than the code.
  */
 
@@ -150,17 +150,17 @@ export function evaluateRegistration(
 
   /* ----------------------------- hard blocks ---------------------------- */
 
-  // H1 — registration window
+  // H1, registration window
   if (cfg.closesAt && now.getTime() > new Date(cfg.closesAt).getTime()) {
     hard('H1', 'Registration for this event has closed.');
   }
 
-  // H13 — honeypot (silent drop is handled by the controller)
+  // H13, honeypot (silent drop is handled by the controller)
   if (payload.website && payload.website.trim().length > 0) {
     hard('H13', 'Submission rejected.');
   }
 
-  // H2 — team size / individual availability
+  // H2, team size / individual availability
   if (isTeam) {
     if (!cfg.allowsTeams) {
       hard('H2', 'Team registration is not open for this event.');
@@ -171,7 +171,7 @@ export function evaluateRegistration(
     hard('H2', 'Individual registration is not open for this event.');
   }
 
-  // H3 — exactly one lead
+  // H3, exactly one lead
   if (members.filter((m) => m.isLead).length !== 1) {
     hard('H3', 'A team must have exactly one lead.', 'members');
   }
@@ -191,7 +191,7 @@ export function evaluateRegistration(
     );
   }
 
-  // H4 — track diversity.
+  // H4, track diversity.
   //
   // Build spec §6 nuance: a 2-person team with one data member and one non-data
   // member has only ONE data track. The spec recommends treating it as valid
@@ -203,7 +203,7 @@ export function evaluateRegistration(
     }
   }
 
-  // H6 — study group
+  // H6, study group
   if (cfg.requiresStudyGroup) {
     const offenders = dataMembers(members).filter((m) => !m.inStudyGroup);
     if (offenders.length > 0) {
@@ -217,7 +217,7 @@ export function evaluateRegistration(
     }
   }
 
-  // H7 / H8 — duplicates within the registration
+  // H7 / H8, duplicates within the registration
   const seenEmails = new Set<string>();
   const seenMatrics = new Set<string>();
   for (const member of members) {
@@ -254,7 +254,7 @@ export function evaluateRegistration(
     }
   }
 
-  // H10 — theme ranks
+  // H10, theme ranks
   if (cfg.showThemes) {
     const ranks = [payload.themeRank1, payload.themeRank2, payload.themeRank3].filter(Boolean) as string[];
     if (ranks.length < 1) hard('H10', 'Rank at least one theme.', 'themeRank1');
@@ -263,12 +263,12 @@ export function evaluateRegistration(
     }
   }
 
-  // H11 — agreements
+  // H11, agreements
   if (!payload.agreeRules || !payload.agreeEligibility || !payload.agreeDeadlines) {
     hard('H11', 'All three agreements must be accepted.', 'agreements');
   }
 
-  // H12 — field formats
+  // H12, field formats
   members.forEach((m, i) => {
     const row = `Member ${i + 1}`;
     if (!NAME_RE.test((m.fullName ?? '').trim())) {

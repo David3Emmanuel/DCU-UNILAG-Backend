@@ -9,7 +9,7 @@ import { promisify } from 'node:util';
  * password from the environment and receive a signed, HttpOnly cookie.
  *
  * This is the right tradeoff for an event, and explicitly NOT the right model
- * for the member portal — that uses magic links and `role_assignments`.
+ * for the member portal, that uses magic links and `role_assignments`.
  */
 
 const scryptAsync = promisify(scrypt);
@@ -43,7 +43,7 @@ export async function checkPassword(candidate: string): Promise<boolean> {
 /**
  * Session value: an expiry plus an HMAC over it.
  *
- * Deliberately dependency-free — no JWT library needed for a single boolean
+ * Deliberately dependency-free, no JWT library needed for a single boolean
  * fact. If this ever needs per-user roles, swap it for a real signed token.
  */
 export function createSessionValue(): string {

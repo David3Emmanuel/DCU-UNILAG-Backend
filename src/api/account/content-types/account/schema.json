@@ -5,7 +5,7 @@
     "singularName": "account",
     "pluralName": "accounts",
     "displayName": "Account",
-    "description": "An authentication identity. Magic-link only — no passwords."
+    "description": "An authentication identity. Magic-link only, no passwords."
   },
   "options": {
     "draftAndPublish": false

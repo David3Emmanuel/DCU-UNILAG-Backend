@@ -3,7 +3,7 @@
  *
  * Scope: Strapi runs as a single long-lived Node server here (Railway, not
  * serverless), so a process-local Map is adequate. If this ever moves to a
- * serverless/multi-instance deployment, replace the store with Redis — the
+ * serverless/multi-instance deployment, replace the store with Redis, the
  * interface is deliberately tiny so that swap is contained to this file.
  *
  * Flagged in docs/hardening.md: the counter resets on redeploy.

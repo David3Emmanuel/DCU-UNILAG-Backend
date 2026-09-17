@@ -5,7 +5,7 @@
     "singularName": "person",
     "pluralName": "people",
     "displayName": "Person",
-    "description": "A human. Exists whether or not they ever log in — e.g. a Datathon registrant who is not a member."
+    "description": "A human. Exists whether or not they ever log in, e.g. a Datathon registrant who is not a member."
   },
   "options": {
     "draftAndPublish": false

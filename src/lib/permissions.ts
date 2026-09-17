@@ -72,7 +72,7 @@ const PUBLIC_WRITE: PermissionSpec[] = [
  * requests succeed.
  *
  * Both "nice" read paths are broken on Strapi 5.33 for content-API
- * permissions — `permission.findMany({ where: { role: { type: 'public' } } })`
+ * permissions, `permission.findMany({ where: { role: { type: 'public' } } })`
  * returns only the plugin's own auth actions, and `role.load(..., 'permissions')`
  * returns none at all. The raw join below is the most accurate read available,
  * but even it cannot be trusted as the authorisation source: at runtime it has
@@ -98,7 +98,7 @@ export async function seedPublicPermissions(strapi: Core.Strapi) {
     .findOne({ where: { type: 'public' } });
 
   if (!publicRole) {
-    strapi.log.warn('[permissions] No public role found — skipping permission seed.');
+    strapi.log.warn('[permissions] No public role found, skipping permission seed.');
     return;
   }
 
@@ -129,7 +129,7 @@ export async function seedPublicPermissions(strapi: Core.Strapi) {
   );
 
   // Note: the grants are recorded correctly here, but Strapi 5.33's own
-  // public-permission lookup cannot read them back — which is why
+  // public-permission lookup cannot read them back, which is why
   // `lib/public-read.ts` exists. Do not treat a zero count here as the reason
   // public requests fail; check that file's log line instead.
 }

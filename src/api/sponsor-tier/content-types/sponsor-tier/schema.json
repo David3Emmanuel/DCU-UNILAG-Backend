@@ -32,6 +32,14 @@
     "slots": {
       "type": "integer"
     },
+    "headerColor": {
+      "type": "string",
+      "description": "Hex colour for the tier card's header band, as used on the sponsors page. Sampled from DCU's own deck: GigaByte indigo, MegaByte gold, KiloByte green, Bronze brown."
+    },
+    "label": {
+      "type": "string",
+      "description": "The sub-label shown under the tier name on the card, e.g. HEADLINE, GOLD, SILVER, COMMUNITY."
+    },
     "benefits": {
       "type": "json"
     },

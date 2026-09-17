@@ -6,7 +6,7 @@ import { factories } from '@strapi/strapi';
  * NOTE (known limitation, cloned from the reference project and flagged in
  * docs/hardening.md): this endpoint is `auth: false`, so it is publicly
  * writable with no per-visitor dedupe beyond the client's localStorage. It is
- * a like counter on a community blog — acceptable for now, but do not reuse
+ * a like counter on a community blog, acceptable for now, but do not reuse
  * this pattern for anything that matters.
  */
 export default factories.createCoreController('api::post-stat.post-stat', ({ strapi }) => ({

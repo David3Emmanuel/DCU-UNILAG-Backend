@@ -14,7 +14,7 @@ import type { Core } from '@strapi/strapi';
  *     .findMany({ where: PUBLIC_ROLE_FILTER });
  *
  * and that filter returns the plugin's own auth actions while silently
- * omitting every `api::` action — even though both the permission rows and
+ * omitting every `api::` action, even though both the permission rows and
  * their `up_permissions_role_lnk` links are present and correct in the
  * database (verified by querying the tables directly).
  *
@@ -33,7 +33,7 @@ import type { Core } from '@strapi/strapi';
  *
  * WHAT THIS DOES INSTEAD
  * ----------------------
- * Wraps `auth.verify` — the function that decides whether a request may
+ * Wraps `auth.verify`, the function that decides whether a request may
  * proceed. It calls the original first and only intervenes when the original
  * throws Forbidden. The decision is then made from two things this codebase
  * fully controls:
@@ -51,8 +51,8 @@ import type { Core } from '@strapi/strapi';
  *     keeps the original answer, so a logged-in user's permissions are never
  *     widened by this file.
  *   - Only actions on the allowlist, which is exactly the content the public
- *     site publishes. Everything else — all writes, all member and staff data
- *     — still authenticates and authorizes normally.
+ *     site publishes. Everything else, all writes, all member and staff data
+ *    , still authenticates and authorizes normally.
  *
  * The allowlist doubles as the documentation of what is public. If a future
  * Strapi release fixes the underlying lookup, delete this file and
@@ -95,7 +95,7 @@ const PUBLIC_READ_ACTIONS = new Set([
 
 export function installPublicReadFallback(strapi: Core.Strapi) {
   // The content-API pipeline resolves auth through the container, not the
-  // plugin service registry — see @strapi/core `compose-endpoint.js`.
+  // plugin service registry, see @strapi/core `compose-endpoint.js`.
   const authService = (strapi as any).get?.('auth') ?? (strapi as any).auth;
 
   if (!authService || typeof authService.verify !== 'function') {

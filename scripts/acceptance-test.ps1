@@ -10,7 +10,7 @@ $api = 'http://localhost:1337/api/registrations'
 try {
   Invoke-RestMethod -Uri 'http://localhost:1337/api/tracks' -TimeoutSec 10 | Out-Null
 } catch {
-  Write-Host "ABORT: backend not reachable at http://localhost:1337 — start it before running this script." -ForegroundColor Red
+  Write-Host "ABORT: backend not reachable at http://localhost:1337, start it before running this script." -ForegroundColor Red
   exit 2
 }
 

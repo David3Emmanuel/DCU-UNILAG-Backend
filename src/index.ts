@@ -4,7 +4,7 @@ import { installPublicReadFallback } from './lib/public-read';
 export default {
   /**
    * Runs before the app starts and before plugin lifecycles. Must not touch
-   * the database — Strapi has not synced its schema yet.
+   * the database, Strapi has not synced its schema yet.
    */
   register() {},
 

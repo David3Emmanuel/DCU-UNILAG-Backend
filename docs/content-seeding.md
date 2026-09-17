@@ -1,7 +1,7 @@
 # Content seeding
 
 `pnpm seed` (in the backend) loads real content from the Obsidian vault into the
-CMS. It is idempotent by slug — re-running updates rather than duplicating.
+CMS. It is idempotent by slug, re-running updates rather than duplicating.
 
 Stop the dev server first; the script boots its own Strapi instance.
 
@@ -21,7 +21,7 @@ pnpm seed
 | Four sponsor tiers with benefits | `Hackathon Brief.md` §7.4 |
 | Departments dropdown | `Datathon Registration Form.md` A7 |
 | UNILAG Datathon 1.0 (public page) | `DCU Datathon Timeline.md` + `Hackathon Brief.md` §2, §5.4 |
-| Registrable event + rule config | `Datathon Registration Website — Build Spec.md` §6 |
+| Registrable event + rule config | `Datathon Registration Website, Build Spec.md` §6 |
 | Themes: Transportation, Agriculture, Healthcare | `Datathon Registration Form.md` §4 lookup tables |
 
 ## Deliberate choices
@@ -39,12 +39,12 @@ dates are already in the past. The seed uses:
 **Follower counts are not seeded.** The vault records 14 Instagram followers
 against 188 on X and 63 on LinkedIn and flags the figure as implausible. The
 screenshot supplied shows 15. Rather than publish a number nobody has verified,
-the field is left empty and the sponsors page renders "—" until you fill it in.
+the field is left empty and the sponsors page renders "N/A" until you fill it in.
 
 **One person appears twice.** David Emmanuel is seeded once as Executive Lead and
 again as Machine Learning Lead, because the vault's roster lists him in both
 capacities and the `team` field is single-valued. If you'd rather he appear once,
-delete the `executive` row — the ML Lead row is the one referenced by the
+delete the `executive` row, the ML Lead row is the one referenced by the
 Machine Learning track.
 
 **No sponsor logos.** No sponsor has committed yet, so `sponsor` is empty and the
@@ -55,7 +55,7 @@ Strapi and they appear automatically.
 duplication for its own sake: it is the fallback that lets the frontend render
 real copy when the CMS is unreachable or unseeded, which is exactly what happens
 on a fresh clone. If you change site settings in Strapi, the fallback stays
-stale — but it is only ever used when Strapi has nothing to say.
+stale, but it is only ever used when Strapi has nothing to say.
 
 ## After seeding
 
@@ -63,5 +63,5 @@ stale — but it is only ever used when Strapi has nothing to say.
 2. Upload the DCU logo to **Site Settings → logo** and to each `team-member.photo`
    you have images for.
 3. Replace the placeholder blog categories if you want different ones.
-4. Write the first post — the blog is empty, so the home page's blog section
+4. Write the first post, the blog is empty, so the home page's blog section
    hides itself until you publish something.

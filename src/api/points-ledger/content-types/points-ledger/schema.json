@@ -5,7 +5,7 @@
     "singularName": "points-ledger",
     "pluralName": "points-ledger-entries",
     "displayName": "Points Ledger Entry",
-    "description": "APPEND-ONLY. A member's score is SUM(delta), never a stored column. Never update or delete a row — post a correcting row instead."
+    "description": "APPEND-ONLY. A member's score is SUM(delta), never a stored column. Never update or delete a row, post a correcting row instead."
   },
   "options": {
     "draftAndPublish": false

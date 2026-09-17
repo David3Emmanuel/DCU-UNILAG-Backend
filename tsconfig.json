@@ -6,7 +6,7 @@
     "lib": ["ES2020", "DOM"],
     "allowJs": true,
     "jsx": "react-jsx",
-    "noEmit": true,
+    "noEmit": false,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "skipLibCheck": true,

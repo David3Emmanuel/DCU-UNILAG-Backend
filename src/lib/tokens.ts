@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
  *
  * Tokens are only ever stored as SHA-256 hashes, so a database dump does not
  * hand an attacker working edit/withdraw links. The raw token exists exactly
- * once — in the response and in the email.
+ * once, in the response and in the email.
  */
 
 /** URL-safe random token. 32 bytes ≈ 43 chars of base64url. */

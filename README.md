@@ -1,4 +1,4 @@
-# Data Community UNILAG — Backend
+# Data Community UNILAG, Backend
 
 Strapi 5 CMS and API for the Data Community UNILAG platform. This repo is the
 backend half; the public site, registration wizard, portal and admin surfaces
@@ -10,7 +10,7 @@ Requires **Node 20+** and **pnpm**.
 
 ```bash
 pnpm install
-cp .env.example .env      # then fill in the secrets — see below
+cp .env.example .env      # then fill in the secrets, see below
 pnpm develop              # http://localhost:1337   (admin at /admin)
 ```
 
@@ -38,7 +38,7 @@ The CMS starts empty. To load the real content (tracks, team, Datathon 1.0,
 sponsor tiers, departments, site settings):
 
 ```bash
-pnpm seed        # stop the dev server first — the script boots its own Strapi
+pnpm seed        # stop the dev server first, the script boots its own Strapi
 ```
 
 See `docs/content-seeding.md` for what it loads and where each item came from.
@@ -47,39 +47,39 @@ See `docs/content-seeding.md` for what it loads and where each item came from.
 
 **32 content types** across four surfaces:
 
-- **Public content** — `track`, `curriculum-week`, `team-member`,
+- **Public content**, `track`, `curriculum-week`, `team-member`,
   `community-event`, `sponsor`, `sponsor-tier`, `resource`, `join-request`,
   `site-setting`
-- **Blog** — `post`, `category`, `tag`, `comment`, `post-stat`
-- **Identity & portal** — `person`, `account`, `cohort`, `membership`,
+- **Blog**, `post`, `category`, `tag`, `comment`, `post-stat`
+- **Identity & portal**, `person`, `account`, `cohort`, `membership`,
   `role-assignment`, `program-session`, `challenge`, `submission`,
   `points-ledger`, `attendance-record`, `accountability-pair`
-- **Registration engine** — `event`, `theme`, `department`,
+- **Registration engine**, `event`, `theme`, `department`,
   `event-registration`, `registration-member`, `review-event`, `email-log`
 
 ### The registration engine
 
 `src/lib/rules.ts` is the authoritative implementation of the Datathon rule set:
 
-- **Hard rules H1–H13** block submission — team size, track diversity, the
+- **Hard rules H1–H13** block submission, team size, track diversity, the
   non-data cap, study-group requirement, duplicate email/matric, team-name
   uniqueness, theme ranking, agreements, field formats, honeypot.
 - **Soft flags S1–S4** accept the submission but route it to `query` for a
-  human — a person on two teams, a near-duplicate team name, a possible roster
+  human, a person on two teams, a near-duplicate team name, a possible roster
   swap, an IP burst.
 
 Rule IDs trace back to the vault's build spec, so a dispute can be resolved by
 reading the spec rather than the code.
 
 `scripts/acceptance-test.ps1` exercises it end to end. Run
-`node scripts/clear-test-registrations.cjs` first — the engine is stateful by
+`node scripts/clear-test-registrations.cjs` first, the engine is stateful by
 design (S1 and S4 are cross-registration checks), so leftover test data changes
 later results.
 
 ## Two design rules the schema enforces
 
 1. **`points-ledger` is append-only.** A member's score is `SUM(delta)`, never a
-   stored column. Never update or delete a ledger row — post a correcting row.
+   stored column. Never update or delete a ledger row, post a correcting row.
 2. **A person, an account, and a membership are three different things.**
    Conflating them is why community sites end up unable to represent alumni.
 

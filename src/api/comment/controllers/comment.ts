@@ -53,7 +53,7 @@ export default factories.createCoreController('api::comment.comment', ({ strapi 
     return ctx.send({
       ok: true,
       id: created.documentId,
-      message: 'Thanks — your comment will appear once a moderator approves it.',
+      message: 'Thanks, your comment will appear once a moderator approves it.',
     });
   },
 }));

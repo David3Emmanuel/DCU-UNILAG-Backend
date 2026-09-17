@@ -260,7 +260,7 @@ export default factories.createCoreController(
         registrationDocumentId: created.documentId,
       });
 
-      // Email every member. This is the point of the build — it is what makes
+      // Email every member. This is the point of the build, it is what makes
       // consent real and it is the thing a Google Form cannot do.
       for (let i = 0; i < payload.members.length; i += 1) {
         const member = payload.members[i];
@@ -328,7 +328,7 @@ export default factories.createCoreController(
     /**
      * GET /api/registrations/lookup?token=...
      *
-     * 404 on anything invalid — never confirms whether a token merely exists.
+     * 404 on anything invalid, never confirms whether a token merely exists.
      */
     async lookup(ctx) {
       const token = String((ctx.query as any)?.token ?? '');
@@ -449,7 +449,7 @@ export default factories.createCoreController(
 
     /**
      * POST /api/registrations/withdraw
-     * Body: { token } — a member token.
+     * Body: { token } · a member token.
      */
     async withdraw(ctx) {
       const body = (ctx.request.body as any)?.data ?? ctx.request.body;

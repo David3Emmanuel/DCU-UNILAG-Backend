@@ -1,8 +1,8 @@
 /**
  * Removes registrations, their rosters and their links.
  *
- * The rule engine is stateful on purpose — S1 (a person appearing on another
- * registration) and S4 (an IP burst) are cross-registration checks — so test
+ * The rule engine is stateful on purpose, S1 (a person appearing on another
+ * registration) and S4 (an IP burst) are cross-registration checks, so test
  * data feeds back into later runs and produces confusing results. Clear it
  * before re-running the acceptance suite.
  *

@@ -1,7 +1,7 @@
 /**
  * Transactional email for the registration engine.
  *
- * Every send is logged to `email_log` — the vault's build spec calls this
+ * Every send is logged to `email_log`, the vault's build spec calls this
  * "cheap insurance against 'we never got the email'", and when a team disputes
  * a decision in November this is the evidence.
  *
@@ -38,7 +38,7 @@ export async function sendLoggedEmail({
   };
 
   if (!process.env.SMTP_HOST) {
-    strapi.log.warn(`[email] SMTP not configured — skipping "${template}" to ${to}`);
+    strapi.log.warn(`[email] SMTP not configured, skipping "${template}" to ${to}`);
     await strapi.documents('api::email-log.email-log').create({
       data: {
         ...logBase,
@@ -89,7 +89,7 @@ export function teamSummaryEmail(args: {
   const { leadName, teamName, eventName, memberCount, editUrl, closesAt, whatsappUrl } = args;
 
   return {
-    subject: `${teamName} — registration received for ${eventName}`,
+    subject: `${teamName} · registration received for ${eventName}`,
     text: [
       `Hi ${leadName},`,
       ``,
@@ -104,7 +104,7 @@ export function teamSummaryEmail(args: {
       ``,
       `If you didn't submit this, reply to this email immediately.`,
       ``,
-      `— Data Community UNILAG`,
+      `, Data Community UNILAG`,
     ]
       .filter(Boolean)
       .join('\n'),
@@ -136,7 +136,7 @@ export function memberConsentEmail(args: {
       ``,
       `This is the record we hold. Nothing else about you has been shared with anyone.`,
       ``,
-      `— Data Community UNILAG`,
+      `, Data Community UNILAG`,
     ].join('\n'),
   };
 }
@@ -158,14 +158,14 @@ export function statusChangeEmail(args: {
   };
 
   return {
-    subject: `${teamName} — your ${eventName} registration is ${readable[toStatus] ?? toStatus}`,
+    subject: `${teamName} · your ${eventName} registration is ${readable[toStatus] ?? toStatus}`,
     text: [
       `Hi ${leadName},`,
       ``,
       `Your registration for ${eventName} (team "${teamName}") has been ${readable[toStatus] ?? toStatus}.`,
       note ? `\nNote from the review team:\n${note}` : '',
       ``,
-      `— Data Community UNILAG`,
+      `, Data Community UNILAG`,
     ]
       .filter(Boolean)
       .join('\n'),

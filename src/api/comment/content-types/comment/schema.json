@@ -5,7 +5,7 @@
     "singularName": "comment",
     "pluralName": "comments",
     "displayName": "Comment",
-    "description": "Reader comments. Moderated — only approved comments are public."
+    "description": "Reader comments. Moderated, only approved comments are public."
   },
   "options": {
     "draftAndPublish": false

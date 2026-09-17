@@ -21,7 +21,7 @@ Create a Postgres service. Railway exposes `DATABASE_URL` and, on the private
 network, `DATABASE_PRIVATE_URL`. The backend prefers the private URL when present
 (see `config/database.ts`), so intra-project traffic never leaves Railway.
 
-You do **not** need to run migrations by hand — Strapi syncs its schema on boot in
+You do **not** need to run migrations by hand, Strapi syncs its schema on boot in
 development. For production, see "Schema in production" below.
 
 ## 2. Backend on Railway
@@ -45,7 +45,7 @@ DATABASE_CLIENT=postgres
 DATABASE_URL=${{Postgres.DATABASE_URL}}      # or DATABASE_PRIVATE_URL
 DATABASE_SSL=false                            # true if connecting over the public proxy
 
-# Secrets — generate fresh ones. Never reuse the local values.
+# Secrets, generate fresh ones. Never reuse the local values.
 APP_KEYS=<4 comma-separated base64 secrets>
 API_TOKEN_SALT=<base64>
 ADMIN_JWT_SECRET=<base64>
@@ -53,7 +53,7 @@ TRANSFER_TOKEN_SALT=<base64>
 ENCRYPTION_KEY=<base64>
 JWT_SECRET=<base64>
 
-# Media — keep DCU assets out of any other project's folder
+# Media, keep DCU assets out of any other project's folder
 CLOUDINARY_NAME=<cloud name>
 CLOUDINARY_KEY=<api key>
 CLOUDINARY_SECRET=<api secret>
@@ -68,7 +68,7 @@ PREVIEW_SECRET=<64-hex>                       # MUST match the frontend
 ADMIN_PASSWORD=<strong, unique>
 SESSION_SECRET=<64-hex>
 
-# Email — required before opening registration
+# Email, required before opening registration
 SMTP_HOST=smtp.resend.com
 SMTP_PORT=587
 SMTP_USER=resend
@@ -139,5 +139,5 @@ accidental field deletion destroys a column. Once real roster data exists:
 ## 7. Backups
 
 Railway's Postgres service supports automated backups. Enable them, then actually
-run a restore drill once — an untested backup is not a backup. The roadmap lists
+run a restore drill once, an untested backup is not a backup. The roadmap lists
 "a documented restore drill" as a Phase 8 exit criterion.
