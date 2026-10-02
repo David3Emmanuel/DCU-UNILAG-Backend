@@ -93,20 +93,20 @@ Check '2. 3 members ML+DS+DA all study group' 'submitted' @{ Type='team'; TeamNa
   (Member 3 'F Six' 'f6@example.com' '08031111116' '300100006' 'da' $true $false)
 )}
 
-# 3 - 3 members all ML -> hard reject H4
-Check '3. 3 members all ML (H4)' 'rejected' @{ Type='team'; TeamName='Mono Track'; Members=@(
+# 3 - 3 members all ML -> accepted: track diversity is off for Datathon 1.0
+Check '3. 3 members all ML (open composition)' 'submitted' @{ Type='team'; TeamName='Mono Track'; Members=@(
   (Member 1 'G Seven' 'g7@example.com' '08031111117' '300100007' 'ml' $true $true)
   (Member 2 'H Eight' 'h8@example.com' '08031111118' '300100008' 'ml' $true $false)
   (Member 3 'I Nine' 'i9@example.com' '08031111119' '300100009' 'ml' $true $false)
-)} 'H4'
+)}
 
-# 4 - ML, DS + 2 non-data = 4 total -> hard reject H5
-Check '4. ML+DS+2 non-data (H5)' 'rejected' @{ Type='team'; TeamName='Too Many Outsiders'; Members=@(
+# 4 - ML, DS + 2 non-data = 4 total -> accepted: non-data cap is 5 for Datathon 1.0
+Check '4. ML+DS+2 non-data (open composition)' 'submitted' @{ Type='team'; TeamName='Too Many Outsiders'; Members=@(
   (Member 1 'J Ten' 'j10@example.com' '08031111120' '300100010' 'ml' $true $true)
   (Member 2 'K Eleven' 'k11@example.com' '08031111121' '300100011' 'ds' $true $false)
   (Member 3 'L Twelve' 'l12@example.com' '08031111122' '300100012' 'non_data' $false $false)
   (Member 4 'M Thirteen' 'm13@example.com' '08031111123' '300100013' 'non_data' $false $false)
-)} 'H5'
+)}
 
 # 5 - ML + 1 non-data (2 total) -> accepted per H4 nuance
 Check '5. ML + 1 non-data, 2 total (H4 nuance)' 'submitted' @{ Type='team'; TeamName='Duo Mixed'; Members=@(
@@ -114,11 +114,11 @@ Check '5. ML + 1 non-data, 2 total (H4 nuance)' 'submitted' @{ Type='team'; Team
   (Member 2 'O Fifteen' 'o15@example.com' '08031111125' '300100015' 'non_data' $false $false)
 )}
 
-# 6 - data-role member not in study group -> hard reject H6
-Check '6. Data member not in study group (H6)' 'rejected' @{ Type='team'; TeamName='Not In SG'; Members=@(
+# 6 - data-role member not in study group -> accepted: no study group requirement
+Check '6. Data member not in study group (open composition)' 'submitted' @{ Type='team'; TeamName='Not In SG'; Members=@(
   (Member 1 'P Sixteen' 'p16@example.com' '08031111126' '300100016' 'ml' $true $true)
   (Member 2 'Q Seventeen' 'q17@example.com' '08031111127' '300100017' 'ds' $false $false)
-)} 'H6'
+)}
 
 # 7 - 1 member, type team -> hard reject H2
 Check '7. 1 member team (H2)' 'rejected' @{ Type='team'; TeamName='Solo Team'; Members=@(
