@@ -97,7 +97,11 @@ export function teamSummaryEmail(args: {
       ``,
       `Team: ${teamName}`,
       `Members: ${memberCount}`,
-      closesAt ? `You can edit your roster until ${new Date(closesAt).toLocaleString('en-NG')}.` : '',
+      closesAt
+        ? `You can edit your roster until ${new Date(closesAt).toLocaleString('en-NG', {
+            timeZone: 'Africa/Lagos',
+          })}.`
+        : '',
       ``,
       `Edit your registration: ${editUrl}`,
       whatsappUrl ? `Participant WhatsApp group: ${whatsappUrl}` : '',
