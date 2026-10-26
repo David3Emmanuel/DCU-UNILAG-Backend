@@ -1,0 +1,94 @@
+{
+  "kind": "collectionType",
+  "collectionName": "volunteer_applications",
+  "info": {
+    "singularName": "volunteer-application",
+    "pluralName": "volunteer-applications",
+    "displayName": "Volunteer Application",
+    "description": "Applications from members who want to join a team for the session. Public write via /api/volunteer-application only; reviewed in the admin surface."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "fullName": {
+      "type": "string",
+      "required": true
+    },
+    "email": {
+      "type": "email",
+      "required": true
+    },
+    "phone": {
+      "type": "string"
+    },
+    "matricNo": {
+      "type": "string"
+    },
+    "departmentName": {
+      "type": "string"
+    },
+    "level": {
+      "type": "enumeration",
+      "enum": ["l100", "l200", "l300", "l400", "l500", "other"]
+    },
+    "firstChoiceTeam": {
+      "type": "enumeration",
+      "enum": ["design", "programs", "welfare", "publicity", "training"]
+    },
+    "secondChoiceTeam": {
+      "type": "enumeration",
+      "enum": ["design", "programs", "welfare", "publicity", "training", "no-preference"]
+    },
+    "contributions": {
+      "type": "json"
+    },
+    "tools": {
+      "type": "json"
+    },
+    "experience": {
+      "type": "text"
+    },
+    "dcuExperience": {
+      "type": "text"
+    },
+    "hoursPerWeek": {
+      "type": "enumeration",
+      "enum": ["one-two", "three-five", "five-ten", "ten-plus"]
+    },
+    "daysAvailable": {
+      "type": "json"
+    },
+    "finaleAvailability": {
+      "type": "enumeration",
+      "enum": ["yes", "no", "unsure"]
+    },
+    "startAvailability": {
+      "type": "enumeration",
+      "enum": ["immediately", "after-exams", "next-semester"]
+    },
+    "consentContact": {
+      "type": "boolean",
+      "default": false
+    },
+    "consentMedia": {
+      "type": "boolean",
+      "default": false
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["new", "shortlisted", "interviewing", "accepted", "declined", "withdrawn"],
+      "default": "new"
+    },
+    "reviewNote": {
+      "type": "text"
+    },
+    "submittedAt": {
+      "type": "datetime"
+    },
+    "sourceIp": {
+      "type": "string"
+    }
+  }
+}
