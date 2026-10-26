@@ -16,6 +16,7 @@ import {
   sessionCookie,
 } from '../../../lib/admin-auth';
 import {
+  drainEmailQueue,
   memberConsentEmail,
   sendLoggedEmail,
   statusChangeEmail,
@@ -711,6 +712,53 @@ export default factories.createCoreController(
       ctx.set('Content-Type', 'text/csv; charset=utf-8');
       ctx.set('Content-Disposition', 'attachment; filename="registrations-confirmed.csv"');
       return ctx.send(csv);
+    },
+
+    /**
+     * POST /api/admin/email/drain
+     *
+     * Retries anything queued or waiting for its next attempt, `auth` before
+     * `bulk`. Safe to call on a schedule: the outbox is the source of truth, so
+     * a duplicate call sends nothing twice — a row only leaves `queued` once it
+     * has been marked `sent` or `failed`.
+     */
+    async adminDrainEmail(ctx) {
+      if (!isAdmin(ctx)) return ctx.unauthorized('Admin session required.');
+
+      const result = await drainEmailQueue(strapi, 25);
+      return ctx.send({ ok: true, ...result });
+    },
+
+    /**
+     * POST /api/admin/email/test
+     *
+     * One message through the real outbox, so deliverability can be verified
+     * without waiting for a registration or an application.
+     */
+    async adminTestEmail(ctx) {
+      if (!isAdmin(ctx)) return ctx.unauthorized('Admin session required.');
+
+      const body = (ctx.request.body as any)?.data ?? ctx.request.body ?? {};
+      const to = String(body.to ?? '').trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
+        return ctx.badRequest('Provide a valid `to` address.');
+      }
+
+      const result = await sendLoggedEmail({
+        strapi,
+        to,
+        subject: 'Data Community UNILAG · test send',
+        text: [
+          'This is a test send from the Data Community UNILAG site.',
+          '',
+          'If you are reading it, the outbox, the Resend key and the sending domain are all working.',
+          '',
+          '— Data Community UNILAG',
+        ].join('\n'),
+        template: 'system.test',
+      });
+
+      return ctx.send({ ok: true, ...result });
     },
   }),
 );

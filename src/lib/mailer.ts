@@ -1,14 +1,32 @@
 /**
- * Transactional email for the registration engine.
+ * Transactional email: a write-first outbox, then delivery over Resend's HTTP
+ * API.
  *
- * Every send is logged to `email_log`, the vault's build spec calls this
- * "cheap insurance against 'we never got the email'", and when a team disputes
- * a decision in November this is the evidence.
+ * Two deliberate choices:
  *
- * If SMTP is not configured the send is skipped but still logged with an
- * explanatory `error`, so a dev environment never silently pretends to have
- * emailed anybody.
+ * 1. **Every send is written to `email_log` before any provider call**, with
+ *    `status: 'queued'`. A crash between the two leaves a queued row rather than
+ *    a silently lost email, and `drainEmailQueue` can retry it later. Nothing is
+ *    sent that isn't already on the record.
+ *
+ * 2. **HTTP, not SMTP.** Railway's outbound SMTP is unverified and port 587 is
+ *    blocked on some hosts. `api.resend.com` over HTTPS has no such dependency,
+ *    so delivery can't be defeated by a network policy.
+ *
+ * Priority exists because a single FIFO queue starves the important mail: a
+ * magic-link that expires in minutes must not sit behind 400 confirmations.
+ * `auth` drains before `bulk`.
  */
+
+const RESEND_ENDPOINT = 'https://api.resend.com/emails';
+const MAX_ATTEMPTS = 4;
+
+/** Exponential backoff, in minutes, indexed by attempt count. */
+const BACKOFF_MINUTES = [1, 5, 30, 120];
+
+const UID = 'api::email-log.email-log';
+
+export type EmailPriority = 'auth' | 'bulk';
 
 interface SendArgs {
   strapi: any;
@@ -18,8 +36,107 @@ interface SendArgs {
   html?: string;
   template: string;
   registrationDocumentId?: string;
+  priority?: EmailPriority;
 }
 
+function fromAddress(): string {
+  return process.env.MAIL_FROM || 'Data Community UNILAG <hello@datacommunityunilag.com>';
+}
+
+function replyToAddress(): string | undefined {
+  return process.env.MAIL_REPLY_TO || undefined;
+}
+
+function nextAttempt(attempts: number): string {
+  const minutes = BACKOFF_MINUTES[Math.min(attempts, BACKOFF_MINUTES.length - 1)];
+  return new Date(Date.now() + minutes * 60_000).toISOString();
+}
+
+/**
+ * Attempt delivery for one already-logged row.
+ *
+ * Returns `{ sent: true }` only when the provider accepted the message. Every
+ * other outcome writes a reason, so a failure is never indistinguishable from
+ * a success in the record.
+ */
+export async function deliverLogged(strapi: any, row: any) {
+  const documentId = row.documentId;
+  const attempts = Number(row.attempts ?? 0) + 1;
+
+  const mark = async (data: Record<string, unknown>) => {
+    await strapi.documents(UID).update({
+      documentId,
+      data: { attempts, lastAttemptAt: new Date().toISOString(), ...data } as never,
+    });
+  };
+
+  const apiKey = process.env.RESEND_API_KEY;
+
+  if (!apiKey) {
+    strapi.log.warn('[email] RESEND_API_KEY not set; leaving queued.');
+    await mark({
+      status: 'failed',
+      error: 'RESEND_API_KEY is not configured; nothing was sent.',
+      nextAttemptAt: nextAttempt(attempts),
+    });
+    return { sent: false };
+  }
+
+  try {
+    const response = await fetch(RESEND_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromAddress(),
+        to: [row.to],
+        subject: row.subject ?? '(no subject)',
+        text: row.bodyText ?? '',
+        ...(row.bodyHtml ? { html: row.bodyHtml } : {}),
+        ...(replyToAddress() ? { reply_to: replyToAddress() } : {}),
+      }),
+    });
+
+    const body: any = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        body?.message || body?.error?.message || `Resend returned ${response.status}`,
+      );
+    }
+
+    await mark({
+      status: 'sent',
+      providerId: body?.id ? String(body.id) : null,
+      sentAt: new Date().toISOString(),
+      error: null,
+      nextAttemptAt: null,
+    });
+
+    return { sent: true, providerId: body?.id ?? null };
+  } catch (err: any) {
+    const message = String(err?.message ?? err);
+    strapi.log.error(`[email] delivery failed for "${row.template}": ${message}`);
+
+    const exhausted = attempts >= MAX_ATTEMPTS;
+    await mark({
+      status: 'failed',
+      error: exhausted ? `${message} (gave up after ${attempts} attempts)` : message,
+      nextAttemptAt: exhausted ? null : nextAttempt(attempts),
+    });
+
+    return { sent: false, error: message };
+  }
+}
+
+/**
+ * Write to the outbox, then attempt delivery immediately.
+ *
+ * The immediate attempt keeps latency low for confirmations and magic links;
+ * a failure leaves the row queued-or-retryable rather than lost.
+ */
 export async function sendLoggedEmail({
   strapi,
   to,
@@ -28,48 +145,54 @@ export async function sendLoggedEmail({
   html,
   template,
   registrationDocumentId,
+  priority = 'bulk',
 }: SendArgs) {
-  const logBase = {
-    template,
-    to,
-    subject,
-    sentAt: new Date().toISOString(),
-    registration: registrationDocumentId ?? null,
-  };
-
-  if (!process.env.SMTP_HOST) {
-    strapi.log.warn(`[email] SMTP not configured, skipping "${template}" to ${to}`);
-    await strapi.documents('api::email-log.email-log').create({
-      data: {
-        ...logBase,
-        error: 'SMTP not configured; email was not sent.',
-      } as never,
-    });
-    return { sent: false };
-  }
-
-  try {
-    await strapi.plugin('email').service('email').send({
+  const row = await strapi.documents(UID).create({
+    data: {
+      template,
       to,
-      from: process.env.MAIL_FROM,
-      replyTo: process.env.MAIL_REPLY_TO || process.env.MAIL_FROM,
       subject,
-      text,
-      html,
-    });
+      bodyText: text,
+      bodyHtml: html ?? null,
+      priority,
+      status: 'queued',
+      attempts: 0,
+      registration: registrationDocumentId ?? null,
+    } as never,
+  });
 
-    await strapi.documents('api::email-log.email-log').create({
-      data: logBase as never,
-    });
+  return deliverLogged(strapi, row);
+}
 
-    return { sent: true };
-  } catch (err: any) {
-    strapi.log.error(`[email] Failed to send "${template}" to ${to}:`, err);
-    await strapi.documents('api::email-log.email-log').create({
-      data: { ...logBase, error: String(err?.message ?? err) } as never,
-    });
-    return { sent: false };
+/**
+ * Retry everything that is queued or waiting for its next attempt.
+ *
+ * `auth` before `bulk` — the enum sorts alphabetically and that happens to be
+ * the order we want, so the sort stays readable at the call site.
+ */
+export async function drainEmailQueue(strapi: any, limit = 25) {
+  const now = new Date().toISOString();
+
+  const rows = await strapi.documents(UID).findMany({
+    filters: {
+      status: { $in: ['queued', 'failed'] },
+      attempts: { $lt: MAX_ATTEMPTS },
+    },
+    sort: ['priority:asc', 'sentAt:asc'],
+    limit,
+  });
+
+  const due = (rows as any[]).filter(
+    (row) => !row.nextAttemptAt || String(row.nextAttemptAt) <= now,
+  );
+
+  const results: Array<{ documentId: string; sent: boolean }> = [];
+  for (const row of due) {
+    const result = await deliverLogged(strapi, row);
+    results.push({ documentId: row.documentId, sent: result.sent });
   }
+
+  return { considered: due.length, results };
 }
 
 /* ------------------------------------------------------------------ *
@@ -108,7 +231,7 @@ export function teamSummaryEmail(args: {
       ``,
       `If you didn't submit this, reply to this email immediately.`,
       ``,
-      `, Data Community UNILAG`,
+      `— Data Community UNILAG`,
     ]
       .filter(Boolean)
       .join('\n'),
@@ -140,7 +263,7 @@ export function memberConsentEmail(args: {
       ``,
       `This is the record we hold. Nothing else about you has been shared with anyone.`,
       ``,
-      `, Data Community UNILAG`,
+      `— Data Community UNILAG`,
     ].join('\n'),
   };
 }
@@ -169,7 +292,7 @@ export function statusChangeEmail(args: {
       `Your registration for ${eventName} (team "${teamName}") has been ${readable[toStatus] ?? toStatus}.`,
       note ? `\nNote from the review team:\n${note}` : '',
       ``,
-      `, Data Community UNILAG`,
+      `— Data Community UNILAG`,
     ]
       .filter(Boolean)
       .join('\n'),

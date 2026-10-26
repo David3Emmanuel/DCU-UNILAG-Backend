@@ -79,5 +79,17 @@ export default {
       handler: 'api::event-registration.event-registration.adminUpdateStatus',
       config: { auth: false, policies: [], middlewares: [] },
     },
+    {
+      method: 'POST',
+      path: '/admin/email/drain',
+      handler: 'api::event-registration.event-registration.adminDrainEmail',
+      config: { auth: false, policies: [], middlewares: [] },
+    },
+    {
+      method: 'POST',
+      path: '/admin/email/test',
+      handler: 'api::event-registration.event-registration.adminTestEmail',
+      config: { auth: false, policies: [], middlewares: [] },
+    },
   ],
 };
