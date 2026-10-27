@@ -398,11 +398,12 @@ export function statusChangeEmail(args: {
 const VOLUNTEER_CLOSES_ON = '6 November';
 
 const TEAM_LABELS: Record<string, string> = {
+  publicity: 'Content & Publicity',
   design: 'Design',
-  programs: 'Programs',
+  sponsorship: 'Sponsorship',
   welfare: 'Welfare',
-  publicity: 'Publicity',
   training: 'Training',
+  programs: 'Programs',
   'no-preference': 'No preference',
 };
 

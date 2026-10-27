@@ -10,7 +10,18 @@
  * accepts but flags the row for a human.
  */
 
-export const TEAMS = ['design', 'programs', 'welfare', 'publicity', 'training'] as const;
+/*
+ * The six teams from the Call for Volunteers flyer. `publicity` is the stored
+ * value for "Content & Publicity" — kept as-is so existing rows stay valid.
+ */
+export const TEAMS = [
+  'publicity',
+  'design',
+  'sponsorship',
+  'welfare',
+  'training',
+  'programs',
+] as const;
 export type Team = (typeof TEAMS)[number];
 
 export const CONTRIBUTIONS = [

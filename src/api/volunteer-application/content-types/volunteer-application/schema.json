@@ -35,11 +35,11 @@
     },
     "firstChoiceTeam": {
       "type": "enumeration",
-      "enum": ["design", "programs", "welfare", "publicity", "training"]
+      "enum": ["publicity", "design", "sponsorship", "welfare", "training", "programs"]
     },
     "secondChoiceTeam": {
       "type": "enumeration",
-      "enum": ["design", "programs", "welfare", "publicity", "training", "no-preference"]
+      "enum": ["publicity", "design", "sponsorship", "welfare", "training", "programs", "no-preference"]
     },
     "contributions": {
       "type": "json"
