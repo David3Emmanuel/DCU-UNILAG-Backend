@@ -456,6 +456,25 @@ async function seed(strapi) {
     });
   }
 
+  /* --- cohort -------------------------------------------------------- */
+  /*
+   * One row for the session. Memberships attach here, and `isCurrent` is what
+   * the study area will read to decide which cohort to show. Dates follow the
+   * UNILAG session shape — October resumption, August close. `endsOn` is
+   * provisional until the academic calendar is published.
+   *
+   * Members are NOT seeded. They arrive by self-registration once the member
+   * form is live, which is deliberate: the site has not been announced.
+   */
+  await upsertBySlug(strapi, 'api::cohort.cohort', slugify('2026/2027'), {
+    name: '2026/2027',
+    slug: slugify('2026/2027'),
+    startsOn: '2026-10-19',
+    endsOn: '2027-08-31',
+    status: 'active',
+    isCurrent: true,
+  });
+
   strapi.log.info('[seed] Done.');
 }
 
