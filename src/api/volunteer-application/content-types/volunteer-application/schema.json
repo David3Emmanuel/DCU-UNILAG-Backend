@@ -60,14 +60,6 @@
     "daysAvailable": {
       "type": "json"
     },
-    "finaleAvailability": {
-      "type": "enumeration",
-      "enum": ["yes", "no", "unsure"]
-    },
-    "startAvailability": {
-      "type": "enumeration",
-      "enum": ["immediately", "after-exams", "next-semester"]
-    },
     "consentContact": {
       "type": "boolean",
       "default": false

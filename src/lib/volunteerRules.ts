@@ -46,8 +46,6 @@ export const TOOLS = [
 
 export const HOURS = ['one-two', 'three-five', 'five-ten', 'ten-plus'] as const;
 export const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
-export const START = ['immediately', 'after-exams', 'next-semester'] as const;
-export const FINALE = ['yes', 'no', 'unsure'] as const;
 
 /*
  * Shared identity patterns live in lib/identity.ts, because the member form
@@ -79,8 +77,6 @@ export interface VolunteerPayload {
   dcuExperience?: string;
   hoursPerWeek?: string;
   daysAvailable?: string[];
-  finaleAvailability?: string;
-  startAvailability?: string;
   consentContact?: boolean;
   consentMedia?: boolean;
   website?: string;
@@ -121,8 +117,6 @@ export function sanitizeVolunteerPayload(raw: unknown): VolunteerPayload {
     dcuExperience: asString(body.dcuExperience),
     hoursPerWeek: asString(body.hoursPerWeek),
     daysAvailable: asArray(body.daysAvailable),
-    finaleAvailability: asString(body.finaleAvailability),
-    startAvailability: asString(body.startAvailability),
     consentContact: body.consentContact === true,
     consentMedia: body.consentMedia === true,
     website: asString(body.website),
@@ -198,12 +192,6 @@ export function evaluateVolunteerApplication(
   }
   if ((payload.daysAvailable ?? []).some((d) => !inList(d, DAYS))) {
     hard('V4', 'Unrecognised day.', 'daysAvailable');
-  }
-  if (!inList(payload.finaleAvailability ?? '', FINALE)) {
-    hard('V4', 'Let us know about the finale.', 'finaleAvailability');
-  }
-  if (payload.startAvailability && !inList(payload.startAvailability, START)) {
-    hard('V4', 'Unrecognised start date.', 'startAvailability');
   }
 
   // V5, consent to be contacted is required, media consent is not

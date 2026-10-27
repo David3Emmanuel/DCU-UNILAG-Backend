@@ -83,8 +83,6 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
         dcuExperience: payload.dcuExperience || null,
         hoursPerWeek: payload.hoursPerWeek,
         daysAvailable: payload.daysAvailable ?? [],
-        finaleAvailability: payload.finaleAvailability,
-        startAvailability: payload.startAvailability || null,
         // Both default off; never pre-selected on the client.
         consentContact: payload.consentContact === true,
         consentMedia: payload.consentMedia === true,
@@ -152,8 +150,6 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
         dcuExperience: row.dcuExperience,
         hoursPerWeek: row.hoursPerWeek,
         daysAvailable: row.daysAvailable ?? [],
-        finaleAvailability: row.finaleAvailability,
-        startAvailability: row.startAvailability,
         consentContact: row.consentContact,
         consentMedia: row.consentMedia,
         status: row.status,
