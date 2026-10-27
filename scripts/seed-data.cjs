@@ -214,12 +214,15 @@ const SITE_SETTINGS = {
   university: 'University of Lagos',
   location: 'Akoka, Lagos',
   contactEmail: 'datacommunity.unilag@gmail.com',
-  cohortSize: 450,
+  cohortSize: 483,
   stats: [
-    { label: 'Community members', value: '450+', hint: 'largest data community on campus' },
+    { label: 'Community members', value: '483', hint: 'students at the University of Lagos' },
     { label: 'Specialist tracks', value: '4', hint: 'ML · DS · DE · DA' },
-    { label: 'Study group weeks', value: '8', hint: 'hybrid, beginner-friendly' },
-    { label: 'Finale attendance', value: '500', hint: 'target — participants, judges, industry and Statistics students' },
+    {
+      label: 'Student-run teams',
+      value: '6',
+      hint: 'training, welfare, sponsorship, design, programs, publicity',
+    },
   ],
   socials: [
     { platform: 'Instagram', handle: '@DataComUnilag', url: 'https://www.instagram.com/DataComUnilag/' },
