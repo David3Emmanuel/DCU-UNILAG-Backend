@@ -378,82 +378,92 @@ async function seed(strapi) {
     }
   }
 
-  /* --- public events -------------------------------------------------- */
-  const datathon = await upsertBySlug(strapi, 'api::community-event.community-event', 'unilag-datathon-1-0', {
-    name: 'UNILAG Datathon 1.0',
-    slug: 'unilag-datathon-1-0',
-    kind: 'datathon',
-    theme: 'Solving Nigeria with Data',
-    format: 'hybrid',
-    summary:
-      'The annual end-of-session data hackathon and the flagship event of the 2025/2026 Training Team plan. Teams of 2–5 spend two weeks solving real, Nigeria-focused data problems, then present at a physical finale.',
-    startsOn: '2026-11-07T09:00:00+01:00',
-    endsOn: '2026-11-28T18:00:00+01:00',
-    registrationOpensAt: '2026-10-05T00:00:00+01:00',
-    registrationClosesAt: '2026-11-05T23:59:00+01:00',
-    venue: 'UNILAG',
-    capacity: 500,
-    registrationOpen: true,
-    status: 'upcoming',
-    highlights: [
-      'Online hacking phase: 7–21 November 2026',
-      'Physical finale: Saturday 28 November 2026',
-      'Problem statements designed at Capstone level and vetted by Track Leads',
-      'Mentors and industry judges from the Nigerian data ecosystem',
-      'Certificates for all participants; prizes for the top three',
-    ],
-    prizes: [
-      { position: '1st Place', prize: '₦800,000' },
-      { position: '2nd Place', prize: '₦500,000' },
-      { position: '3rd Place', prize: '₦400,000' },
-      { position: 'Special Awards', prize: '₦300,000' },
-    ],
-    registrationUrl: '/register/unilag-datathon-1-0',
-  });
-
-  await publishIfSupported(strapi, 'api::community-event.community-event', datathon.documentId);
-
-  /* --- registrable event + themes ------------------------------------- */
-  const regEvent = await upsertBySlug(strapi, 'api::event.event', 'unilag-datathon-1-0', {
-    name: 'UNILAG Datathon 1.0',
-    slug: 'unilag-datathon-1-0',
-    kind: 'datathon',
-    theme: 'Solving Nigeria with Data',
-    format: 'hybrid',
-    summary: 'Team registration for UNILAG Datathon 1.0, Solving Nigeria with Data.',
-    opensAt: '2026-10-05T00:00:00+01:00',
-    closesAt: '2026-11-05T23:59:00+01:00',
-    startsOn: '2026-11-07T09:00:00+01:00',
-    endsOn: '2026-11-28T18:00:00+01:00',
-    capacity: 500,
-    status: 'open',
-    allowsTeams: true,
-    allowsIndividuals: true,
-    minTeamSize: 2,
-    maxTeamSize: 5,
-    maxNonDataMembers: 5,
-    requiresTrackDiversity: false,
-    requiresStudyGroup: false,
-    showThemes: true,
-    showAttendanceQuestion: true,
-    publicEventPage: datathon.documentId,
-  });
-
-  const THEMES = [
-    { name: 'Transportation', description: 'Mobility, traffic and transit problems in Lagos and beyond.' },
-    { name: 'Agriculture', description: 'Food security, farm yields, supply chains and market access.' },
-    { name: 'Healthcare', description: 'Access, outcomes, and health-system data across Nigeria.' },
-  ];
-
-  for (const theme of THEMES) {
-    await upsertBySlug(strapi, 'api::theme.theme', slugify(theme.name), {
-      name: theme.name,
-      slug: slugify(theme.name),
-      description: theme.description,
-      capacity: 50,
-      active: true,
-      event: regEvent.documentId,
+  /* --- public events (parked) ----------------------------------------- */
+  /*
+   * The Datathon is parked, so this no longer runs by default. Seeding it
+   * republished a live event page and an open registration form, which is how
+   * it came back after being deleted from the CMS. The definition stays
+   * version-controlled; set SEED_DATATHON=true to restore it deliberately.
+   */
+  if (process.env.SEED_DATATHON === 'true') {
+    const datathon = await upsertBySlug(strapi, 'api::community-event.community-event', 'unilag-datathon-1-0', {
+      name: 'UNILAG Datathon 1.0',
+      slug: 'unilag-datathon-1-0',
+      kind: 'datathon',
+      theme: 'Solving Nigeria with Data',
+      format: 'hybrid',
+      summary:
+        'The annual end-of-session data hackathon and the flagship event of the 2025/2026 Training Team plan. Teams of 2–5 spend two weeks solving real, Nigeria-focused data problems, then present at a physical finale.',
+      startsOn: '2026-11-07T09:00:00+01:00',
+      endsOn: '2026-11-28T18:00:00+01:00',
+      registrationOpensAt: '2026-10-05T00:00:00+01:00',
+      registrationClosesAt: '2026-11-05T23:59:00+01:00',
+      venue: 'UNILAG',
+      capacity: 500,
+      registrationOpen: true,
+      status: 'upcoming',
+      highlights: [
+        'Online hacking phase: 7–21 November 2026',
+        'Physical finale: Saturday 28 November 2026',
+        'Problem statements designed at Capstone level and vetted by Track Leads',
+        'Mentors and industry judges from the Nigerian data ecosystem',
+        'Certificates for all participants; prizes for the top three',
+      ],
+      prizes: [
+        { position: '1st Place', prize: '₦800,000' },
+        { position: '2nd Place', prize: '₦500,000' },
+        { position: '3rd Place', prize: '₦400,000' },
+        { position: 'Special Awards', prize: '₦300,000' },
+      ],
+      registrationUrl: '/register/unilag-datathon-1-0',
     });
+
+    await publishIfSupported(strapi, 'api::community-event.community-event', datathon.documentId);
+
+    /* --- registrable event + themes ----------------------------------- */
+    const regEvent = await upsertBySlug(strapi, 'api::event.event', 'unilag-datathon-1-0', {
+      name: 'UNILAG Datathon 1.0',
+      slug: 'unilag-datathon-1-0',
+      kind: 'datathon',
+      theme: 'Solving Nigeria with Data',
+      format: 'hybrid',
+      summary: 'Team registration for UNILAG Datathon 1.0, Solving Nigeria with Data.',
+      opensAt: '2026-10-05T00:00:00+01:00',
+      closesAt: '2026-11-05T23:59:00+01:00',
+      startsOn: '2026-11-07T09:00:00+01:00',
+      endsOn: '2026-11-28T18:00:00+01:00',
+      capacity: 500,
+      status: 'open',
+      allowsTeams: true,
+      allowsIndividuals: true,
+      minTeamSize: 2,
+      maxTeamSize: 5,
+      maxNonDataMembers: 5,
+      requiresTrackDiversity: false,
+      requiresStudyGroup: false,
+      showThemes: true,
+      showAttendanceQuestion: true,
+      publicEventPage: datathon.documentId,
+    });
+
+    const THEMES = [
+      { name: 'Transportation', description: 'Mobility, traffic and transit problems in Lagos and beyond.' },
+      { name: 'Agriculture', description: 'Food security, farm yields, supply chains and market access.' },
+      { name: 'Healthcare', description: 'Access, outcomes, and health-system data across Nigeria.' },
+    ];
+
+    for (const theme of THEMES) {
+      await upsertBySlug(strapi, 'api::theme.theme', slugify(theme.name), {
+        name: theme.name,
+        slug: slugify(theme.name),
+        description: theme.description,
+        capacity: 50,
+        active: true,
+        event: regEvent.documentId,
+      });
+    }
+  } else {
+    strapi.log.info('[seed] Datathon parked; set SEED_DATATHON=true to recreate it.');
   }
 
   /* --- cohort -------------------------------------------------------- */
