@@ -5,6 +5,7 @@ import {
 } from '../../../lib/volunteerRules';
 import { clientIp } from '../../../lib/tokens';
 import { isValidSession, readSessionCookie } from '../../../lib/admin-auth';
+import { sendLoggedEmail, volunteerReceivedEmail } from '../../../lib/mailer';
 
 const UID = 'api::volunteer-application.volunteer-application';
 
@@ -94,6 +95,21 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       } as never,
     });
 
+    // Acknowledge immediately. The success screen only exists until the tab
+    // closes, and "did that go through?" is the first thing people ask.
+    // A failed send is logged by the outbox and never fails the application.
+    await sendLoggedEmail({
+      strapi,
+      to: payload.email ?? '',
+      ...volunteerReceivedEmail({
+        fullName: payload.fullName ?? '',
+        firstChoiceTeam: payload.firstChoiceTeam ?? '',
+        secondChoiceTeam: payload.secondChoiceTeam,
+        hoursPerWeek: payload.hoursPerWeek,
+      }),
+      template: 'volunteer.received',
+    });
+
     return ctx.send({
       ok: true,
       id: (created as any).documentId,
@@ -101,7 +117,6 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       violations: verdict.violations,
     });
   },
-
   /**
    * GET /api/admin/volunteer-application?status=...
    */

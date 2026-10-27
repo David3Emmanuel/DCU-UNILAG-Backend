@@ -298,3 +298,65 @@ export function statusChangeEmail(args: {
       .join('\n'),
   };
 }
+
+/*
+ * Volunteer recruitment.
+ *
+ * The closing date is a commitment made in the email, so it lives here rather
+ * than being retyped into copy — one place to change when the window moves.
+ */
+const VOLUNTEER_CLOSES_ON = '6 November';
+
+const TEAM_LABELS: Record<string, string> = {
+  design: 'Design',
+  programs: 'Programs',
+  welfare: 'Welfare',
+  publicity: 'Publicity',
+  training: 'Training',
+  'no-preference': 'No preference',
+};
+
+const HOURS_LABELS: Record<string, string> = {
+  'one-two': '1–2 hours a week',
+  'three-five': '3–5 hours a week',
+  'five-ten': '5–10 hours a week',
+  'ten-plus': '10+ hours a week',
+};
+
+/**
+ * Sent the moment an application is stored.
+ *
+ * The point is that nobody is left wondering whether it arrived: the success
+ * screen only exists until the tab closes, and this outlives it.
+ */
+export function volunteerReceivedEmail(args: {
+  fullName: string;
+  firstChoiceTeam: string;
+  secondChoiceTeam?: string | null;
+  hoursPerWeek?: string | null;
+}) {
+  const { fullName, firstChoiceTeam, secondChoiceTeam, hoursPerWeek } = args;
+
+  return {
+    subject: 'We have your volunteer application',
+    text: [
+      `Hi ${fullName},`,
+      ``,
+      `Your application to volunteer with Data Community UNILAG is in.`,
+      ``,
+      `First choice: ${TEAM_LABELS[firstChoiceTeam] ?? firstChoiceTeam}`,
+      secondChoiceTeam
+        ? `Second choice: ${TEAM_LABELS[secondChoiceTeam] ?? secondChoiceTeam}`
+        : '',
+      hoursPerWeek ? `Time you can give: ${HOURS_LABELS[hoursPerWeek] ?? hoursPerWeek}` : '',
+      ``,
+      `Applications close on ${VOLUNTEER_CLOSES_ON}. Team leads read every one together, and you'll hear from us by email — or on WhatsApp, if you're in the community.`,
+      ``,
+      `If any of that is wrong, reply to this email and we'll fix it.`,
+      ``,
+      `— Data Community UNILAG`,
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  };
+}
