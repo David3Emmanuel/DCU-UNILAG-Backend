@@ -22,6 +22,7 @@ import {
   statusChangeEmail,
   teamSummaryEmail,
 } from '../../../lib/mailer';
+import { issueMagicLink } from '../../../lib/member-auth';
 
 const SITE_URL = () => (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
 
@@ -759,6 +760,29 @@ export default factories.createCoreController(
       });
 
       return ctx.send({ ok: true, ...result });
+    },
+
+    /**
+     * POST /api/admin/auth/link
+     *
+     * Issues a fresh sign-in link for a member and returns it, without sending
+     * email. This is the support path for "I never got the link", and the way to
+     * test sign-in when delivery is suspect.
+     *
+     * It has to *issue* rather than reveal: only the token's hash is stored, so
+     * nothing can hand back a link that was already emailed.
+     */
+    async adminIssueLoginLink(ctx) {
+      if (!isAdmin(ctx)) return ctx.unauthorized('Admin session required.');
+
+      const body = (ctx.request.body as any)?.data ?? ctx.request.body ?? {};
+      const email = String(body.email ?? '').trim().toLowerCase();
+      if (!email) return ctx.badRequest('Provide an email address.');
+
+      const issued = await issueMagicLink(strapi, email, { sendEmail: false });
+      if (!issued) return ctx.notFound('No member holds that address.');
+
+      return ctx.send({ ok: true, ...issued });
     },
   }),
 );

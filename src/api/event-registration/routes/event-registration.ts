@@ -91,5 +91,11 @@ export default {
       handler: 'api::event-registration.event-registration.adminTestEmail',
       config: { auth: false, policies: [], middlewares: [] },
     },
+    {
+      method: 'POST',
+      path: '/admin/auth/link',
+      handler: 'api::event-registration.event-registration.adminIssueLoginLink',
+      config: { auth: false, policies: [], middlewares: [] },
+    },
   ],
 };
