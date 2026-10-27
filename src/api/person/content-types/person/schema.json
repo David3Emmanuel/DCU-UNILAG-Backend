@@ -33,6 +33,13 @@
       "type": "enumeration",
       "enum": ["l100", "l200", "l300", "l400", "l500", "other"]
     },
+    "consentContact": {
+      "type": "boolean",
+      "default": false
+    },
+    "consentAt": {
+      "type": "datetime"
+    },
     "account": {
       "type": "relation",
       "relation": "oneToOne",

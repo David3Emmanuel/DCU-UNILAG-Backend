@@ -38,10 +38,13 @@ export const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 export const START = ['immediately', 'after-exams', 'next-semester'] as const;
 export const FINALE = ['yes', 'no', 'unsure'] as const;
 
-export const NAME_RE = /^[A-Za-z][A-Za-z'\- ]{2,60}$/;
-export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-export const PHONE_RE = /^(\+234|0)[789][01]\d{8}$/;
-export const MATRIC_RE = /^\d{8,10}$/;
+/*
+ * Shared identity patterns live in lib/identity.ts, because the member form
+ * asks the same six questions. Re-exported so callers of this module keep
+ * importing them from here.
+ */
+export { NAME_RE, EMAIL_RE, PHONE_RE, MATRIC_RE } from './identity';
+import { NAME_RE, EMAIL_RE, PHONE_RE, MATRIC_RE } from './identity';
 
 export interface VolunteerViolation {
   id: string;

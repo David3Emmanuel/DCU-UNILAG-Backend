@@ -66,6 +66,7 @@ export default [
         '/api/join-requests',
         '/api/registrations',
         '/api/volunteer-application',
+        '/api/members',
       ],
       prefix: 'rl',
     },
