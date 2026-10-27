@@ -1,5 +1,6 @@
 import { factories } from '@strapi/strapi';
 import { sanitizeIdentity, validateIdentity } from '../../../lib/identity';
+import { issueMagicLink } from '../../../lib/member-auth';
 
 const UID = 'api::person.person';
 
@@ -62,15 +63,42 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       if (payload[field]) data[field] = payload[field];
     }
 
+    let documentId: string;
+    let created = false;
+
     if (existing[0]) {
       const updated = await strapi.documents(UID).update({
         documentId: existing[0].documentId,
         data: data as never,
       });
-      return ctx.send({ ok: true, id: (updated as any).documentId, created: false });
+      documentId = (updated as any).documentId;
+    } else {
+      const row = await strapi.documents(UID).create({ data: data as never });
+      documentId = (row as any).documentId;
+      created = true;
     }
 
-    const created = await strapi.documents(UID).create({ data: data as never });
-    return ctx.send({ ok: true, id: (created as any).documentId, created: true });
+    /*
+     * Joining and then continuing to a gated page should not need a second form
+     * or a detour through /login. The address was just given, so issue the
+     * sign-in link now and carry the destination into it.
+     *
+     * Deliberately only when there is somewhere to return to: a plain join is
+     * someone who wants to be a member, not necessarily someone who wants to
+     * sign in, and emailing all of them would be presumptuous and expensive.
+     *
+     * Note this trusts the address only to *send* to — the session still
+     * requires clicking the link, so nobody can join as an address they do not
+     * control and end up signed in.
+     */
+    const requestedNext = String((raw as any)?.next ?? '').trim();
+    const next =
+      requestedNext.startsWith('/') && !requestedNext.startsWith('//') ? requestedNext : '';
+
+    const emailed = next
+      ? Boolean(await issueMagicLink(strapi, payload.email, { next }))
+      : false;
+
+    return ctx.send({ ok: true, id: documentId, created, emailed });
   },
 }));
