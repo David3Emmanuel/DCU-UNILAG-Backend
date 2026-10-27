@@ -21,14 +21,64 @@ import {
   sendLoggedEmail,
   statusChangeEmail,
   teamSummaryEmail,
+  volunteerReceivedEmail,
 } from '../../../lib/mailer';
 import { issueMagicLink } from '../../../lib/member-auth';
+import { renderMagicLink } from '../../../lib/email-layout';
 
 const SITE_URL = () => (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
 
 /** Gate for every /admin/* action. */
 function isAdmin(ctx: any): boolean {
   return isValidSession(readSessionCookie(ctx.request.headers?.cookie));
+}
+
+/**
+ * Sample content for previewing a template through the real outbox.
+ *
+ * Sending it to yourself is the only honest preview: it exercises the same
+ * rendering, the same provider and the same mail client that a real applicant
+ * will see, rather than a browser approximation of them.
+ */
+function buildTestEmail(template: string): { subject: string; text: string; html?: string } {
+  if (template === 'volunteer.received') {
+    return volunteerReceivedEmail({
+      fullName: 'Amaka Okonkwo',
+      firstChoiceTeam: 'sponsorship',
+      secondChoiceTeam: 'publicity',
+      hoursPerWeek: 'three-five',
+    });
+  }
+
+  if (template === 'auth.magic_link') {
+    const link = `${SITE_URL()}/auth/verify?token=PREVIEW-TOKEN`;
+    return {
+      subject: 'Your Data Community UNILAG sign-in link',
+      text: [
+        'Hi Amaka,',
+        '',
+        'Use this link to sign in to the study area. It expires in 15 minutes, and only works once.',
+        '',
+        link,
+        '',
+        "If you didn't ask for this, ignore it. Nothing changes, and the link expires on its own.",
+        '',
+        'Data Community UNILAG',
+      ].join('\n'),
+      html: renderMagicLink({ fullName: 'Amaka Okonkwo', link, minutes: 15 }),
+    };
+  }
+
+  return {
+    subject: 'Data Community UNILAG · test send',
+    text: [
+      'This is a test send from the Data Community UNILAG site.',
+      '',
+      'If you are reading it, the outbox, Resend and the sending domain are all working.',
+      '',
+      'Data Community UNILAG',
+    ].join('\n'),
+  };
 }
 
 /**
@@ -745,21 +795,19 @@ export default factories.createCoreController(
         return ctx.badRequest('Provide a valid `to` address.');
       }
 
+      const template = String(body.template ?? 'system.test');
+      const preview = buildTestEmail(template);
+
       const result = await sendLoggedEmail({
         strapi,
         to,
-        subject: 'Data Community UNILAG · test send',
-        text: [
-          'This is a test send from the Data Community UNILAG site.',
-          '',
-          'If you are reading it, the outbox, the Resend key and the sending domain are all working.',
-          '',
-          '— Data Community UNILAG',
-        ].join('\n'),
-        template: 'system.test',
+        subject: preview.subject,
+        text: preview.text,
+        html: preview.html,
+        template: `test.${template}`,
       });
 
-      return ctx.send({ ok: true, ...result });
+      return ctx.send({ ok: true, template, ...result });
     },
 
     /**

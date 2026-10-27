@@ -18,6 +18,8 @@
  * `auth` drains before `bulk`.
  */
 
+import { renderVolunteerReceived } from './email-layout';
+
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 const MAX_ATTEMPTS = 4;
 
@@ -428,6 +430,9 @@ export function volunteerReceivedEmail(args: {
 }) {
   const { fullName, firstChoiceTeam, secondChoiceTeam, hoursPerWeek } = args;
 
+  const siteUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
+  const communityUrl = process.env.COMMUNITY_WHATSAPP_URL || `${siteUrl}/join`;
+
   return {
     subject: 'We have your volunteer application',
     text: [
@@ -441,13 +446,21 @@ export function volunteerReceivedEmail(args: {
         : '',
       hoursPerWeek ? `Time you can give: ${HOURS_LABELS[hoursPerWeek] ?? hoursPerWeek}` : '',
       ``,
-      `Applications close on ${VOLUNTEER_CLOSES_ON}. Team leads read every one together, and you'll hear from us by email — or on WhatsApp, if you're in the community.`,
+      `Applications close on ${VOLUNTEER_CLOSES_ON}. Team leads read every one together, and you'll hear from us by email, or on WhatsApp if you're in the community.`,
       ``,
       `If any of that is wrong, reply to this email and we'll fix it.`,
       ``,
-      `— Data Community UNILAG`,
+      `Data Community UNILAG`,
     ]
       .filter(Boolean)
       .join('\n'),
+    html: renderVolunteerReceived({
+      fullName,
+      firstChoiceTeam,
+      secondChoiceTeam,
+      hoursPerWeek,
+      closesOn: VOLUNTEER_CLOSES_ON,
+      whatsappUrl: communityUrl,
+    }),
   };
 }

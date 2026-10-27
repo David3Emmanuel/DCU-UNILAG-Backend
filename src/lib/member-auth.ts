@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { generateToken, hashToken } from './tokens';
 import { sendLoggedEmail } from './mailer';
+import { renderMagicLink } from './email-layout';
 
 /**
  * Member authentication: magic links and the session cookie behind them.
@@ -175,10 +176,15 @@ export async function issueMagicLink(
         ``,
         link,
         ``,
-        `If you didn't ask for this, ignore it — nothing changes and the link expires on its own.`,
+        `If you didn't ask for this, ignore it. Nothing changes, and the link expires on its own.`,
         ``,
-        `— Data Community UNILAG`,
+        `Data Community UNILAG`,
       ].join('\n'),
+      html: renderMagicLink({
+        fullName: person.fullName,
+        link,
+        minutes: MAGIC_LINK_MINUTES,
+      }),
       template: 'auth.magic_link',
       priority: 'auth',
     });
