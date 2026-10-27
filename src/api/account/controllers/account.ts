@@ -38,7 +38,9 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       return ctx.badRequest('Enter a valid email address.');
     }
 
-    const issued = await issueMagicLink(strapi, email);
+    const issued = await issueMagicLink(strapi, email, {
+      next: String(body.next ?? '').slice(0, 200),
+    });
     if (!issued) {
       strapi.log.info('[auth] link requested for an unknown address');
     }

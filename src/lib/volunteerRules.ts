@@ -1,10 +1,10 @@
 /**
  * Validation for volunteer applications.
  *
- * Deliberately separate from `lib/rules.ts`. That engine encodes the Datathon's
- * team-composition rules, which share no fields with a volunteer application;
- * generalising it would mean threading a second schema through every check to
- * save nothing. Eight checks is not enough duplication to justify a framework.
+ * Identity is **not** validated here. The form requires a member session, so the
+ * six identity fields are already on the linked `person` — asking for them again
+ * was the duplication this file used to carry. What remains is the part the
+ * member form does not cover: which team, what work, how much time.
  *
  * Severity mirrors the registration engine: `hard` blocks the write, `soft`
  * accepts but flags the row for a human.
@@ -47,14 +47,6 @@ export const TOOLS = [
 export const HOURS = ['one-two', 'three-five', 'five-ten', 'ten-plus'] as const;
 export const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
-/*
- * Shared identity patterns live in lib/identity.ts, because the member form
- * asks the same six questions. Re-exported so callers of this module keep
- * importing them from here.
- */
-export { NAME_RE, EMAIL_RE, PHONE_RE, MATRIC_RE } from './identity';
-import { NAME_RE, EMAIL_RE, PHONE_RE, MATRIC_RE } from './identity';
-
 export interface VolunteerViolation {
   id: string;
   severity: 'hard' | 'soft';
@@ -63,12 +55,6 @@ export interface VolunteerViolation {
 }
 
 export interface VolunteerPayload {
-  fullName?: string;
-  email?: string;
-  phone?: string;
-  matricNo?: string;
-  departmentName?: string;
-  level?: string;
   firstChoiceTeam?: string;
   secondChoiceTeam?: string;
   contributions?: string[];
@@ -83,9 +69,10 @@ export interface VolunteerPayload {
 }
 
 export interface VolunteerContext {
-  /** Emails and matrics already on file, lower-cased and trimmed. */
-  existingEmails: Set<string>;
-  existingMatrics: Set<string>;
+  /** The member applying, resolved from their session. */
+  personId: number;
+  /** People who already have an application on file. */
+  existingPersonIds: Set<number>;
 }
 
 export interface VolunteerVerdict {
@@ -103,12 +90,6 @@ export function sanitizeVolunteerPayload(raw: unknown): VolunteerPayload {
   const body = (raw ?? {}) as Record<string, unknown>;
 
   return {
-    fullName: asString(body.fullName),
-    email: asString(body.email).toLowerCase(),
-    phone: asString(body.phone),
-    matricNo: asString(body.matricNo),
-    departmentName: asString(body.departmentName),
-    level: asString(body.level),
     firstChoiceTeam: asString(body.firstChoiceTeam),
     secondChoiceTeam: asString(body.secondChoiceTeam),
     contributions: asArray(body.contributions),
@@ -135,23 +116,6 @@ export function evaluateVolunteerApplication(
     violations.push({ id, severity: 'hard', message, field });
   const soft = (id: string, message: string) =>
     violations.push({ id, severity: 'soft', message });
-
-  // V1, identity
-  if (!NAME_RE.test(payload.fullName ?? '')) {
-    hard('V1', 'Enter your full name as it should appear on a certificate.', 'fullName');
-  }
-  if (!EMAIL_RE.test(payload.email ?? '')) {
-    hard('V1', 'Enter a valid email address.', 'email');
-  }
-  if (payload.phone && !PHONE_RE.test(payload.phone)) {
-    hard('V1', 'Enter a valid Nigerian number, e.g. 08031234567.', 'phone');
-  }
-  if (payload.matricNo && !MATRIC_RE.test(payload.matricNo)) {
-    hard('V1', 'Matric number must be 8–10 digits.', 'matricNo');
-  }
-  if (!inList(payload.level ?? '', ['l100', 'l200', 'l300', 'l400', 'l500', 'other'])) {
-    hard('V1', 'Select your level.', 'level');
-  }
 
   // V2, team preference
   if (!inList(payload.firstChoiceTeam ?? '', TEAMS)) {
@@ -199,12 +163,9 @@ export function evaluateVolunteerApplication(
     hard('V5', 'We need your permission to contact you about your application.', 'consentContact');
   }
 
-  // Soft flags: already on file, worth a human look but not a rejection.
-  if (payload.email && ctx.existingEmails.has(payload.email)) {
-    soft('S1', 'This email already has an application on file.');
-  }
-  if (payload.matricNo && ctx.existingMatrics.has(payload.matricNo)) {
-    soft('S1', 'This matric number already has an application on file.');
+  // Soft flag: a second application from the same person, worth a human look.
+  if (ctx.existingPersonIds.has(ctx.personId)) {
+    soft('S1', 'This member already has an application on file.');
   }
 
   return { ok: !violations.some((v) => v.severity === 'hard'), violations };

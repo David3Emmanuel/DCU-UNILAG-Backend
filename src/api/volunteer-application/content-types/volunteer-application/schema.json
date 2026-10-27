@@ -5,33 +5,17 @@
     "singularName": "volunteer-application",
     "pluralName": "volunteer-applications",
     "displayName": "Volunteer Application",
-    "description": "Applications from members who want to join a team for the session. Public write via /api/volunteer-application only; reviewed in the admin surface."
+    "description": "A member asking to join a team. Identity comes from the linked person; this record holds only the answers the member form does not already cover. Write requires a member session."
   },
   "options": {
     "draftAndPublish": false
   },
   "pluginOptions": {},
   "attributes": {
-    "fullName": {
-      "type": "string",
-      "required": true
-    },
-    "email": {
-      "type": "email",
-      "required": true
-    },
-    "phone": {
-      "type": "string"
-    },
-    "matricNo": {
-      "type": "string"
-    },
-    "departmentName": {
-      "type": "string"
-    },
-    "level": {
-      "type": "enumeration",
-      "enum": ["l100", "l200", "l300", "l400", "l500", "other"]
+    "person": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::person.person"
     },
     "firstChoiceTeam": {
       "type": "enumeration",

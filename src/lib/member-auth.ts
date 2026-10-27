@@ -94,6 +94,24 @@ function timingSafeStringEqual(a: string, b: string): boolean {
   return timingSafeEqual(Buffer.from(a), Buffer.from(b));
 }
 
+/**
+ * The signed-in member for this request, or null.
+ *
+ * Resolves cookie → account → person, so a gated route can ask "who is this"
+ * without re-implementing any of the verification.
+ */
+export async function currentMember(strapi: any, ctx: any): Promise<any | null> {
+  const payload = verifyMemberSession(readMemberCookie(ctx.request.headers?.cookie));
+  if (!payload) return null;
+
+  const account = await strapi.db.query('api::account.account').findOne({
+    where: { id: payload.accountId },
+    populate: ['person'],
+  });
+
+  return account?.person ?? null;
+}
+
 export interface IssuedMagicLink {
   link: string;
   expiresAt: string;
@@ -112,7 +130,7 @@ export interface IssuedMagicLink {
 export async function issueMagicLink(
   strapi: any,
   rawEmail: string,
-  options: { sendEmail?: boolean } = {},
+  options: { sendEmail?: boolean; next?: string } = {},
 ): Promise<IssuedMagicLink | null> {
   const email = String(rawEmail ?? '').trim().toLowerCase();
   if (!email) return null;
@@ -162,7 +180,18 @@ export async function issueMagicLink(
     },
   });
 
-  const link = `${siteUrl()}/auth/verify?token=${encodeURIComponent(token)}`;
+  /*
+   * A same-origin path to return to after signing in, e.g. a gated form.
+   * Only a leading single slash is accepted, so `/…` cannot become `//evil.host`.
+   */
+  const next =
+    options.next && options.next.startsWith('/') && !options.next.startsWith('//')
+      ? options.next
+      : '';
+
+  const link = `${siteUrl()}/auth/verify?token=${encodeURIComponent(token)}${
+    next ? `&next=${encodeURIComponent(next)}` : ''
+  }`;
 
   if (options.sendEmail !== false) {
     await sendLoggedEmail({

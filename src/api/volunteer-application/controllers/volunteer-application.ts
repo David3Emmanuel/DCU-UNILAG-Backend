@@ -5,6 +5,7 @@ import {
 } from '../../../lib/volunteerRules';
 import { clientIp } from '../../../lib/tokens';
 import { isValidSession, readSessionCookie } from '../../../lib/admin-auth';
+import { currentMember } from '../../../lib/member-auth';
 import { sendLoggedEmail, volunteerReceivedEmail } from '../../../lib/mailer';
 
 const UID = 'api::volunteer-application.volunteer-application';
@@ -31,6 +32,16 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
    * copy exists purely for fast feedback and is never trusted.
    */
   async create(ctx) {
+    /*
+     * A member session is required. Identity comes from the linked `person`, so
+     * this form never asks for a name or email — that was the duplication the
+     * member form exists to remove.
+     */
+    const person = await currentMember(strapi, ctx);
+    if (!person) {
+      return ctx.unauthorized('Sign in to apply.');
+    }
+
     const raw = (ctx.request.body as any)?.data ?? ctx.request.body;
     const payload = sanitizeVolunteerPayload(raw);
 
@@ -40,21 +51,12 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       return ctx.send({ ok: true, id: null, status: 'new', violations: [] });
     }
 
-    const existing = await strapi.documents(UID).findMany({
-      fields: ['email', 'matricNo'],
-      limit: 2000,
-    });
-
-    const existingEmails = new Set<string>();
-    const existingMatrics = new Set<string>();
-    for (const row of existing as any[]) {
-      if (row.email) existingEmails.add(String(row.email).trim().toLowerCase());
-      if (row.matricNo) existingMatrics.add(String(row.matricNo).trim());
-    }
+    const prior = await strapi.db.query(UID).count({ where: { person: person.id } });
+    const existingPersonIds = new Set<number>(prior > 0 ? [person.id] : []);
 
     const verdict = evaluateVolunteerApplication(payload, {
-      existingEmails,
-      existingMatrics,
+      personId: person.id,
+      existingPersonIds,
     });
 
     if (!verdict.ok) {
@@ -69,12 +71,7 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
 
     const created = await strapi.documents(UID).create({
       data: {
-        fullName: payload.fullName,
-        email: payload.email,
-        phone: payload.phone || null,
-        matricNo: payload.matricNo || null,
-        departmentName: payload.departmentName || null,
-        level: payload.level,
+        person: person.id,
         firstChoiceTeam: payload.firstChoiceTeam,
         secondChoiceTeam: payload.secondChoiceTeam || null,
         contributions: payload.contributions ?? [],
@@ -98,9 +95,9 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     // A failed send is logged by the outbox and never fails the application.
     await sendLoggedEmail({
       strapi,
-      to: payload.email ?? '',
+      to: person.email,
       ...volunteerReceivedEmail({
-        fullName: payload.fullName ?? '',
+        fullName: person.fullName ?? '',
         firstChoiceTeam: payload.firstChoiceTeam ?? '',
         secondChoiceTeam: payload.secondChoiceTeam,
         hoursPerWeek: payload.hoursPerWeek,
@@ -130,18 +127,21 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       filters: filters as never,
       sort: 'submittedAt:desc',
       limit: 500,
+      populate: ['person'],
     });
 
     return ctx.send({
       ok: true,
       applications: (rows as any[]).map((row) => ({
         documentId: row.documentId,
-        fullName: row.fullName,
-        email: row.email,
-        phone: row.phone,
-        matricNo: row.matricNo,
-        departmentName: row.departmentName,
-        level: row.level,
+        // Identity lives on the person; this record only points at it.
+        personId: row.person?.documentId ?? null,
+        fullName: row.person?.fullName ?? null,
+        email: row.person?.email ?? null,
+        phone: row.person?.phone ?? null,
+        matricNo: row.person?.matricNo ?? null,
+        departmentName: row.person?.departmentName ?? null,
+        level: row.person?.level ?? null,
         firstChoiceTeam: row.firstChoiceTeam,
         secondChoiceTeam: row.secondChoiceTeam,
         contributions: row.contributions ?? [],
