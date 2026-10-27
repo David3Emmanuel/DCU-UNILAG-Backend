@@ -201,7 +201,7 @@ export async function issueMagicLink(
       text: [
         `Hi ${person.fullName},`,
         ``,
-        `Use this link to sign in to the study area. It expires in ${MAGIC_LINK_MINUTES} minutes, and only works once.`,
+        `Use this link to sign in. It expires in ${MAGIC_LINK_MINUTES} minutes, and only works once.`,
         ``,
         link,
         ``,

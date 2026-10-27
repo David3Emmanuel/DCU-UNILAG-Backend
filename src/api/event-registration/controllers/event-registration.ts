@@ -57,7 +57,7 @@ function buildTestEmail(template: string): { subject: string; text: string; html
       text: [
         'Hi Amaka,',
         '',
-        'Use this link to sign in to the study area. It expires in 15 minutes, and only works once.',
+        'Use this link to sign in. It expires in 15 minutes, and only works once.',
         '',
         link,
         '',

@@ -431,7 +431,15 @@ export function volunteerReceivedEmail(args: {
   const { fullName, firstChoiceTeam, secondChoiceTeam, hoursPerWeek } = args;
 
   const siteUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
-  const communityUrl = process.env.COMMUNITY_WHATSAPP_URL || `${siteUrl}/join`;
+
+  /*
+   * No fallback to `/join`. The recipient of this email applied through a form
+   * that requires membership, so they have already joined — sending them back
+   * to the join page is nonsense. With no group configured the CTA is simply
+   * omitted.
+   */
+  void siteUrl;
+  const communityUrl = process.env.COMMUNITY_WHATSAPP_URL;
 
   return {
     subject: 'We have your volunteer application',

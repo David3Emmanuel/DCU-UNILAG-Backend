@@ -261,7 +261,7 @@ export function renderVolunteerReceived(args: {
       `Applications close on ${escapeHtml(closesOn)}. Team leads read every one together, and you'll hear back by email, or on WhatsApp if you're in the community.`,
     ],
     facts,
-    ctaLabel: whatsappUrl ? 'Join the community' : undefined,
+    ctaLabel: whatsappUrl ? 'Join the WhatsApp community' : undefined,
     ctaUrl: whatsappUrl,
     footerNote:
       'You are receiving this because you applied to volunteer. Data Community UNILAG keeps these details under the Nigeria Data Protection Act and does not share them with sponsors.',
@@ -283,10 +283,10 @@ export function renderMagicLink(args: {
     preheader: `Your sign-in link. It expires in ${minutes} minutes.`,
     heading: 'Your sign-in link',
     paragraphs: [
-      `Hi ${escapeHtml(fullName)}. Use the button below to sign in to the study area. The link expires in ${minutes} minutes and only works once.`,
+      `Hi ${escapeHtml(fullName)}. Use the button below to sign in. The link expires in ${minutes} minutes and only works once.`,
       `If you didn't ask for this, ignore it. Nothing changes, and the link expires on its own.`,
     ],
-    ctaLabel: 'Sign in to the study area',
+    ctaLabel: 'Sign in',
     ctaUrl: link,
     footerNote:
       'You are receiving this because someone requested a sign-in link for this address. Data Community UNILAG will never ask you for a password.',
