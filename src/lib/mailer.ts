@@ -186,10 +186,19 @@ export async function drainEmailQueue(strapi: any, limit = 25) {
     (row) => !row.nextAttemptAt || String(row.nextAttemptAt) <= now,
   );
 
-  const results: Array<{ documentId: string; sent: boolean }> = [];
+  /*
+   * The failure reason travels back with the result. Without it a drain reports
+   * "considered 1, sent false" and the operator has to guess — which is exactly
+   * how a provider's 422 for a reserved test domain stayed invisible.
+   */
+  const results: Array<{ documentId: string; sent: boolean; error?: string }> = [];
   for (const row of due) {
     const result = await deliverLogged(strapi, row);
-    results.push({ documentId: row.documentId, sent: result.sent });
+    results.push({
+      documentId: row.documentId,
+      sent: result.sent,
+      ...(result.sent ? {} : { error: result.error ?? 'unknown failure' }),
+    });
   }
 
   return { considered: due.length, results };
