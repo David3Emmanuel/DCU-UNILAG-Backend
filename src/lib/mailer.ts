@@ -52,6 +52,48 @@ function nextAttempt(attempts: number): string {
   return new Date(Date.now() + minutes * 60_000).toISOString();
 }
 
+/* ------------------------------------------------------------------ *
+ * Daily ceiling
+ *
+ * Delivery runs against a hard per-day limit. An attempt that would exceed it
+ * is *deferred*, not failed: nothing is wrong with the message, there is simply
+ * no budget left today. A deferral leaves the row queued with `nextAttemptAt`
+ * at the next midnight and spends no attempt, so its retry budget is intact.
+ *
+ * The boundary is West Africa Time midnight, which approximates the provider's
+ * own window rather than matching it. Erring low is the safer direction.
+ * ------------------------------------------------------------------ */
+
+const WAT_OFFSET_MS = 60 * 60_000;
+
+function dailyLimit(): number {
+  const raw = Number(process.env.EMAIL_DAILY_LIMIT ?? 100);
+  return Number.isFinite(raw) && raw > 0 ? raw : 100;
+}
+
+/** Midnight WAT today, as an ISO instant. */
+function startOfWatDay(): string {
+  const wat = new Date(Date.now() + WAT_OFFSET_MS);
+  return new Date(
+    Date.UTC(wat.getUTCFullYear(), wat.getUTCMonth(), wat.getUTCDate()) - WAT_OFFSET_MS,
+  ).toISOString();
+}
+
+/** The next midnight WAT, used to park a deferred row. */
+function nextWatMidnight(): string {
+  const wat = new Date(Date.now() + WAT_OFFSET_MS);
+  return new Date(
+    Date.UTC(wat.getUTCFullYear(), wat.getUTCMonth(), wat.getUTCDate() + 1) - WAT_OFFSET_MS,
+  ).toISOString();
+}
+
+async function countSentToday(strapi: any): Promise<number> {
+  const count = await strapi.db.query(UID).count({
+    where: { status: 'sent', sentAt: { $gte: startOfWatDay() } },
+  });
+  return Number(count) || 0;
+}
+
 /**
  * Attempt delivery for one already-logged row.
  *
@@ -61,6 +103,22 @@ function nextAttempt(attempts: number): string {
  */
 export async function deliverLogged(strapi: any, row: any) {
   const documentId = row.documentId;
+
+  const limit = dailyLimit();
+  const alreadySent = await countSentToday(strapi);
+
+  if (alreadySent >= limit) {
+    await strapi.documents(UID).update({
+      documentId,
+      data: {
+        status: 'queued',
+        error: `Daily limit of ${limit} reached; deferred to the next day.`,
+        nextAttemptAt: nextWatMidnight(),
+      } as never,
+    });
+    return { sent: false, queued: true, limit, sentToday: alreadySent };
+  }
+
   const attempts = Number(row.attempts ?? 0) + 1;
 
   const mark = async (data: Record<string, unknown>) => {
@@ -191,17 +249,40 @@ export async function drainEmailQueue(strapi: any, limit = 25) {
    * "considered 1, sent false" and the operator has to guess — which is exactly
    * how a provider's 422 for a reserved test domain stayed invisible.
    */
-  const results: Array<{ documentId: string; sent: boolean; error?: string }> = [];
+  const results: Array<{
+    documentId: string;
+    sent: boolean;
+    queued?: boolean;
+    error?: string;
+  }> = [];
+
   for (const row of due) {
     const result = await deliverLogged(strapi, row);
-    results.push({
-      documentId: row.documentId,
-      sent: result.sent,
-      ...(result.sent ? {} : { error: result.error ?? 'unknown failure' }),
-    });
+
+    results.push(
+      result.sent
+        ? { documentId: row.documentId, sent: true }
+        : result.queued
+          ? {
+              documentId: row.documentId,
+              sent: false,
+              queued: true,
+              error: 'deferred: daily limit reached',
+            }
+          : { documentId: row.documentId, sent: false, error: result.error ?? 'unknown failure' },
+    );
+
+    // Ceiling reached — stop, rather than deferring every remaining row one at
+    // a time and reporting the same reason N times.
+    if (result.queued) break;
   }
 
-  return { considered: due.length, results };
+  return {
+    considered: due.length,
+    results,
+    sentToday: await countSentToday(strapi),
+    limit: dailyLimit(),
+  };
 }
 
 /* ------------------------------------------------------------------ *

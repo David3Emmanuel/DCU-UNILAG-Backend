@@ -18,7 +18,19 @@ import { sendLoggedEmail } from './mailer';
  */
 
 export const MEMBER_COOKIE_NAME = 'dcu_member';
-export const MEMBER_SESSION_SECONDS = 60 * 60 * 24 * 7;
+
+/*
+ * 30 days, not 7.
+ *
+ * Every re-authentication costs one email, and delivery runs against a hard
+ * daily ceiling — so a short session would spend a meaningful slice of the
+ * budget on people proving who they already are. The study area holds no
+ * payment or personal-safety data, so a month-long cookie is proportionate.
+ *
+ * The cost is that a stolen cookie works for 30 days: there is no server-side
+ * revocation, only clearing it locally.
+ */
+export const MEMBER_SESSION_SECONDS = 60 * 60 * 24 * 30;
 
 /** Magic links expire fast: they travel through email, which is a shared channel. */
 export const MAGIC_LINK_MINUTES = 15;
