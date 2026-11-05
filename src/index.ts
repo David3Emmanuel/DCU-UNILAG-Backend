@@ -1,6 +1,5 @@
 import { seedPublicPermissions } from './lib/permissions';
 import { installPublicReadFallback } from './lib/public-read';
-import { backfillStatusFields } from './lib/status-backfill';
 
 export default {
   /**
@@ -31,18 +30,6 @@ export default {
       installPublicReadFallback(strapi);
     } catch (err) {
       strapi.log.error('[bootstrap] Failed to install public-read fallback:', err);
-    }
-
-    /*
-     * Copies `status` into its replacement field. `status` is reserved by
-     * Strapi 5 and does not render in the admin panel; the column cannot simply
-     * be renamed in place because schema sync drops removed columns, so this
-     * runs between the two schema deploys. No-op once everything is copied.
-     */
-    try {
-      await backfillStatusFields(strapi);
-    } catch (err) {
-      strapi.log.error('[bootstrap] Failed to backfill renamed status fields:', err);
     }
   },
 };

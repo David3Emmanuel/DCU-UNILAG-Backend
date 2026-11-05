@@ -44,11 +44,6 @@
     "why": {
       "type": "text"
     },
-    "status": {
-      "type": "enumeration",
-      "enum": ["new", "approved", "declined", "waitlist"],
-      "default": "new"
-    },
     "reviewStatus": {
       "type": "enumeration",
       "enum": ["new", "approved", "declined", "waitlist"],

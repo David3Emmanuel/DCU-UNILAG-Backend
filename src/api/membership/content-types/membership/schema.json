@@ -29,11 +29,6 @@
       "relation": "manyToOne",
       "target": "api::track.track"
     },
-    "status": {
-      "type": "enumeration",
-      "enum": ["applicant", "active", "alumni", "withdrawn"],
-      "default": "applicant"
-    },
     "standing": {
       "type": "enumeration",
       "enum": ["applicant", "active", "alumni", "withdrawn"],

@@ -28,11 +28,6 @@
     "endsOn": {
       "type": "date"
     },
-    "status": {
-      "type": "enumeration",
-      "enum": ["planned", "active", "completed", "archived"],
-      "default": "planned"
-    },
     "state": {
       "type": "enumeration",
       "enum": ["planned", "active", "completed", "archived"],

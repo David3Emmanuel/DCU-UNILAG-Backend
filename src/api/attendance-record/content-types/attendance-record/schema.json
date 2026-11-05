@@ -23,11 +23,6 @@
       "relation": "manyToOne",
       "target": "api::person.person"
     },
-    "status": {
-      "type": "enumeration",
-      "enum": ["present", "absent", "excused"],
-      "default": "absent"
-    },
     "attendanceStatus": {
       "type": "enumeration",
       "enum": ["present", "absent", "excused"],

@@ -76,11 +76,6 @@
     "prizes": {
       "type": "json"
     },
-    "status": {
-      "type": "enumeration",
-      "enum": ["upcoming", "live", "completed", "cancelled"],
-      "default": "upcoming"
-    },
     "eventState": {
       "type": "enumeration",
       "enum": ["upcoming", "live", "completed", "cancelled"],

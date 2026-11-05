@@ -34,11 +34,6 @@
       "enum": ["auth", "bulk"],
       "default": "bulk"
     },
-    "status": {
-      "type": "enumeration",
-      "enum": ["queued", "sending", "sent", "failed"],
-      "default": "queued"
-    },
     "deliveryStatus": {
       "type": "enumeration",
       "enum": ["queued", "sending", "sent", "failed"],

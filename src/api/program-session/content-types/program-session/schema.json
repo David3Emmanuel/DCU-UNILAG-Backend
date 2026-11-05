@@ -53,11 +53,6 @@
       "relation": "manyToOne",
       "target": "api::resource.resource"
     },
-    "status": {
-      "type": "enumeration",
-      "enum": ["placeholder", "claimed", "delivered", "missed"],
-      "default": "placeholder"
-    },
     "claimStatus": {
       "type": "enumeration",
       "enum": ["placeholder", "claimed", "delivered", "missed"],
