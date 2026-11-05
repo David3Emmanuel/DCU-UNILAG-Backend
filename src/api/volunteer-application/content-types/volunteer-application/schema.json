@@ -57,6 +57,11 @@
       "enum": ["new", "shortlisted", "interviewing", "accepted", "declined", "withdrawn"],
       "default": "new"
     },
+    "reviewStatus": {
+      "type": "enumeration",
+      "enum": ["new", "shortlisted", "interviewing", "accepted", "declined", "withdrawn"],
+      "default": "new"
+    },
     "reviewNote": {
       "type": "text"
     },

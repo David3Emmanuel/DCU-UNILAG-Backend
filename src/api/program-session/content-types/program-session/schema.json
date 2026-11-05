@@ -58,6 +58,11 @@
       "enum": ["placeholder", "claimed", "delivered", "missed"],
       "default": "placeholder"
     },
+    "claimStatus": {
+      "type": "enumeration",
+      "enum": ["placeholder", "claimed", "delivered", "missed"],
+      "default": "placeholder"
+    },
     "claimedBy": {
       "type": "relation",
       "relation": "manyToOne",

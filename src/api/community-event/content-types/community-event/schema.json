@@ -81,6 +81,11 @@
       "enum": ["upcoming", "live", "completed", "cancelled"],
       "default": "upcoming"
     },
+    "eventState": {
+      "type": "enumeration",
+      "enum": ["upcoming", "live", "completed", "cancelled"],
+      "default": "upcoming"
+    },
     "sponsors": {
       "type": "relation",
       "relation": "manyToMany",

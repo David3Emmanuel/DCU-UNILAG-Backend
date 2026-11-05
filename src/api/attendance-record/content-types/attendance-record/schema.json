@@ -28,6 +28,11 @@
       "enum": ["present", "absent", "excused"],
       "default": "absent"
     },
+    "attendanceStatus": {
+      "type": "enumeration",
+      "enum": ["present", "absent", "excused"],
+      "default": "absent"
+    },
     "markedBy": {
       "type": "relation",
       "relation": "manyToOne",

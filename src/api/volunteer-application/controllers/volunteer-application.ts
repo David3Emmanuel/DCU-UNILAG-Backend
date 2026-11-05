@@ -83,7 +83,7 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
         // Both default off; never pre-selected on the client.
         consentContact: payload.consentContact === true,
         consentMedia: payload.consentMedia === true,
-        status: 'new',
+        reviewStatus: 'new',
         reviewNote: softNotes.length > 0 ? softNotes.join('\n') : null,
         submittedAt: new Date().toISOString(),
         sourceIp: clientIp(ctx),
@@ -120,7 +120,7 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
 
     const status = typeof ctx.query?.status === 'string' ? ctx.query.status : '';
     const filters = status && (STATUSES as readonly string[]).includes(status)
-      ? { status: { $eq: status } }
+      ? { reviewStatus: { $eq: status } }
       : {};
 
     const rows = await strapi.documents(UID).findMany({
@@ -152,7 +152,9 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
         daysAvailable: row.daysAvailable ?? [],
         consentContact: row.consentContact,
         consentMedia: row.consentMedia,
-        status: row.status,
+        // Exposed as `status` so the REST contract stays put; the stored
+        // attribute is `reviewStatus` because `status` is reserved by Strapi.
+        status: row.reviewStatus,
         reviewNote: row.reviewNote,
         submittedAt: row.submittedAt,
       })),
@@ -187,7 +189,7 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
 
     await strapi.documents(UID).update({
       documentId,
-      data: { status, reviewNote: note } as never,
+      data: { reviewStatus: status, reviewNote: note } as never,
     });
 
     return ctx.send({ ok: true, documentId, status });

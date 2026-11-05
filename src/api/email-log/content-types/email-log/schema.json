@@ -39,6 +39,11 @@
       "enum": ["queued", "sending", "sent", "failed"],
       "default": "queued"
     },
+    "deliveryStatus": {
+      "type": "enumeration",
+      "enum": ["queued", "sending", "sent", "failed"],
+      "default": "queued"
+    },
     "attempts": {
       "type": "integer",
       "default": 0

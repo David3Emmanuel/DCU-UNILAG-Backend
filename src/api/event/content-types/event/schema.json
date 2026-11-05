@@ -57,6 +57,11 @@
       "enum": ["draft", "open", "closed", "archived"],
       "default": "draft"
     },
+    "registrationStatus": {
+      "type": "enumeration",
+      "enum": ["draft", "open", "closed", "archived"],
+      "default": "draft"
+    },
     "allowsTeams": {
       "type": "boolean",
       "default": true

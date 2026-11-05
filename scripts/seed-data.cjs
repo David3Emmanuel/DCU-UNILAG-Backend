@@ -404,7 +404,7 @@ async function seed(strapi) {
       venue: 'UNILAG',
       capacity: 500,
       registrationOpen: true,
-      status: 'upcoming',
+      eventState: 'upcoming',
       highlights: [
         'Online hacking phase: 7–21 November 2026',
         'Physical finale: Saturday 28 November 2026',
@@ -436,7 +436,7 @@ async function seed(strapi) {
       startsOn: '2026-11-07T09:00:00+01:00',
       endsOn: '2026-11-28T18:00:00+01:00',
       capacity: 500,
-      status: 'open',
+      registrationStatus: 'open',
       allowsTeams: true,
       allowsIndividuals: true,
       minTeamSize: 2,
@@ -484,7 +484,7 @@ async function seed(strapi) {
     slug: slugify('2026/2027'),
     startsOn: '2026-10-19',
     endsOn: '2027-08-31',
-    status: 'active',
+    state: 'active',
     isCurrent: true,
   });
 

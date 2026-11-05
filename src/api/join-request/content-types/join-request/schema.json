@@ -49,6 +49,11 @@
       "enum": ["new", "approved", "declined", "waitlist"],
       "default": "new"
     },
+    "reviewStatus": {
+      "type": "enumeration",
+      "enum": ["new", "approved", "declined", "waitlist"],
+      "default": "new"
+    },
     "reviewNote": {
       "type": "text"
     },

@@ -105,7 +105,7 @@ async function loadRuleContext(strapi: any, event: any, ip: string) {
   for (const reg of registrations) {
     if (reg.teamName) existingTeamNames.push(String(reg.teamName));
 
-    const isConfirmed = reg.status === 'confirmed';
+    const isConfirmed = reg.reviewStatus === 'confirmed';
 
     for (const member of reg.members ?? []) {
       if (member.email) conflictingEmails.add(String(member.email).trim().toLowerCase());
@@ -235,7 +235,7 @@ export default factories.createCoreController(
             type: payload.type,
             teamName: payload.teamName ?? null,
             teamNameNormalized: payload.teamName ? normalizeTeamName(payload.teamName) : null,
-            status: verdict.status,
+            reviewStatus: verdict.status,
             leadName: payload.leadName,
             leadEmail: payload.leadEmail,
             leadPhone: payload.leadPhone,
@@ -445,7 +445,7 @@ export default factories.createCoreController(
           type: payload.type,
           teamName: payload.teamName ?? null,
           teamNameNormalized: payload.teamName ? normalizeTeamName(payload.teamName) : null,
-          status: verdict.status,
+          reviewStatus: verdict.status,
           leadName: payload.leadName,
           leadEmail: payload.leadEmail,
           leadPhone: payload.leadPhone,
@@ -490,7 +490,7 @@ export default factories.createCoreController(
         data: {
           registration: existing.documentId,
           actor: 'lead (edit token)',
-          fromStatus: existing.status,
+          fromStatus: existing.reviewStatus,
           toStatus: verdict.status,
           note: 'Roster edited by the lead before the deadline.',
         } as never,
@@ -535,7 +535,7 @@ export default factories.createCoreController(
       if (teamCollapsed) {
         await strapi.documents('api::event-registration.event-registration').update({
           documentId: registration.documentId,
-          data: { status: 'withdrawn' } as never,
+          data: { reviewStatus: 'withdrawn' } as never,
         });
       }
 
@@ -543,8 +543,8 @@ export default factories.createCoreController(
         data: {
           registration: registration.documentId,
           actor: `member (${member.fullName})`,
-          fromStatus: registration.status,
-          toStatus: teamCollapsed ? 'withdrawn' : registration.status,
+          fromStatus: registration.reviewStatus,
+          toStatus: teamCollapsed ? 'withdrawn' : registration.reviewStatus,
           note: `${member.fullName} withdrew from the roster.`,
         } as never,
       });
@@ -554,7 +554,7 @@ export default factories.createCoreController(
           leadName: registration.leadName ?? 'there',
           teamName: registration.teamName ?? 'your team',
           eventName: registration.event?.name ?? 'the event',
-          toStatus: teamCollapsed ? 'withdrawn' : registration.status,
+          toStatus: teamCollapsed ? 'withdrawn' : registration.reviewStatus,
           note: `${member.fullName} has withdrawn from your team.${
             teamCollapsed
               ? ` The team is now below the minimum size of ${minSize}, so the whole entry has been withdrawn.`
@@ -615,10 +615,10 @@ export default factories.createCoreController(
       const registrations = await strapi
         .documents('api::event-registration.event-registration')
         .findMany({
-          // `status` is a narrow union; the query param is an arbitrary string,
-          // so narrow it here rather than widening the schema type.
+          // The query param is `status` (public shape); the stored attribute is
+          // `reviewStatus` because Strapi reserves `status`.
           filters: status
-            ? ({ status: { $eq: String(status) } } as never)
+            ? ({ reviewStatus: { $eq: String(status) } } as never)
             : ({} as never),
           populate: { members: true, event: true },
           sort: ['submittedAt:desc'],
@@ -631,6 +631,9 @@ export default factories.createCoreController(
           const active = (reg.members ?? []).filter((m: any) => !m.withdrawnAt);
           return {
             ...reg,
+            // The admin page reads `status`; expose it under that name so the
+            // REST contract is unchanged by the storage rename.
+            status: reg.reviewStatus,
             memberCount: active.length,
             dataTracks: [
               ...new Set(active.filter((m: any) => m.track !== 'non_data').map((m: any) => m.track)),
@@ -664,14 +667,14 @@ export default factories.createCoreController(
 
       await strapi.documents('api::event-registration.event-registration').update({
         documentId,
-        data: { status: toStatus } as never,
+        data: { reviewStatus: toStatus } as never,
       });
 
       await strapi.documents('api::review-event.review-event').create({
         data: {
           registration: documentId,
           actor,
-          fromStatus: existing.status,
+          fromStatus: existing.reviewStatus,
           toStatus,
           note,
         } as never,
@@ -711,7 +714,7 @@ export default factories.createCoreController(
       const registrations = await strapi
         .documents('api::event-registration.event-registration')
         .findMany({
-          filters: { status: { $eq: 'confirmed' } },
+          filters: { reviewStatus: { $eq: 'confirmed' } },
           populate: { members: true, event: true },
           sort: ['teamName:asc'],
           limit: 1000,
@@ -742,7 +745,7 @@ export default factories.createCoreController(
           rows.push([
             reg.teamName ?? '',
             reg.type,
-            reg.status,
+            reg.reviewStatus,
             String(member.position),
             member.isLead ? 'yes' : 'no',
             member.fullName,

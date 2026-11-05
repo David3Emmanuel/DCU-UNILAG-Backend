@@ -36,6 +36,11 @@
       "enum": ["draft", "submitted", "query", "confirmed", "ineligible", "withdrawn"],
       "default": "submitted"
     },
+    "reviewStatus": {
+      "type": "enumeration",
+      "enum": ["draft", "submitted", "query", "confirmed", "ineligible", "withdrawn"],
+      "default": "submitted"
+    },
     "leadName": {
       "type": "string"
     },

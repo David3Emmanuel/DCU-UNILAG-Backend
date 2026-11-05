@@ -33,6 +33,11 @@
       "enum": ["planned", "active", "completed", "archived"],
       "default": "planned"
     },
+    "state": {
+      "type": "enumeration",
+      "enum": ["planned", "active", "completed", "archived"],
+      "default": "planned"
+    },
     "isCurrent": {
       "type": "boolean",
       "default": false

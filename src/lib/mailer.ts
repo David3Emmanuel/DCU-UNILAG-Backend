@@ -91,7 +91,7 @@ function nextWatMidnight(): string {
 
 async function countSentToday(strapi: any): Promise<number> {
   const count = await strapi.db.query(UID).count({
-    where: { status: 'sent', sentAt: { $gte: startOfWatDay() } },
+    where: { deliveryStatus: 'sent', sentAt: { $gte: startOfWatDay() } },
   });
   return Number(count) || 0;
 }
@@ -113,7 +113,7 @@ export async function deliverLogged(strapi: any, row: any) {
     await strapi.documents(UID).update({
       documentId,
       data: {
-        status: 'queued',
+        deliveryStatus: 'queued',
         error: `Daily limit of ${limit} reached; deferred to the next day.`,
         nextAttemptAt: nextWatMidnight(),
       } as never,
@@ -135,7 +135,7 @@ export async function deliverLogged(strapi: any, row: any) {
   if (!apiKey) {
     strapi.log.warn('[email] RESEND_API_KEY not set; leaving queued.');
     await mark({
-      status: 'failed',
+      deliveryStatus: 'failed',
       error: 'RESEND_API_KEY is not configured; nothing was sent.',
       nextAttemptAt: nextAttempt(attempts),
     });
@@ -168,7 +168,7 @@ export async function deliverLogged(strapi: any, row: any) {
     }
 
     await mark({
-      status: 'sent',
+      deliveryStatus: 'sent',
       providerId: body?.id ? String(body.id) : null,
       sentAt: new Date().toISOString(),
       error: null,
@@ -182,7 +182,7 @@ export async function deliverLogged(strapi: any, row: any) {
 
     const exhausted = attempts >= MAX_ATTEMPTS;
     await mark({
-      status: 'failed',
+      deliveryStatus: 'failed',
       error: exhausted ? `${message} (gave up after ${attempts} attempts)` : message,
       nextAttemptAt: exhausted ? null : nextAttempt(attempts),
     });
@@ -215,7 +215,7 @@ export async function sendLoggedEmail({
       bodyText: text,
       bodyHtml: html ?? null,
       priority,
-      status: 'queued',
+      deliveryStatus: 'queued',
       attempts: 0,
       registration: registrationDocumentId ?? null,
     } as never,
@@ -235,7 +235,7 @@ export async function drainEmailQueue(strapi: any, limit = 25) {
 
   const rows = await strapi.documents(UID).findMany({
     filters: {
-      status: { $in: ['queued', 'failed'] },
+      deliveryStatus: { $in: ['queued', 'failed'] },
       attempts: { $lt: MAX_ATTEMPTS },
     },
     sort: ['priority:asc', 'sentAt:asc'],
