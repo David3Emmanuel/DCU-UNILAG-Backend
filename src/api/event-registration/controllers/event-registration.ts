@@ -25,6 +25,7 @@ import {
 } from '../../../lib/mailer';
 import { issueMagicLink } from '../../../lib/member-auth';
 import { renderMagicLink } from '../../../lib/email-layout';
+import { toCsv } from '../../../lib/csv';
 
 const SITE_URL = () => (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
 
@@ -761,7 +762,7 @@ export default factories.createCoreController(
         }
       }
 
-      const csv = [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
+      const csv = toCsv(headers, rows);
 
       ctx.set('Content-Type', 'text/csv; charset=utf-8');
       ctx.set('Content-Disposition', 'attachment; filename="registrations-confirmed.csv"');
@@ -838,9 +839,3 @@ export default factories.createCoreController(
   }),
 );
 
-function csvCell(value: string): string {
-  let out = String(value ?? '');
-  // Neutralise spreadsheet formula injection.
-  if (/^[=+\-@\t\r]/.test(out)) out = `'${out}`;
-  return `"${out.replace(/"/g, '""')}"`;
-}

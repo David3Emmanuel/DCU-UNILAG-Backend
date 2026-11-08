@@ -19,6 +19,7 @@
  */
 
 import { renderVolunteerReceived } from './email-layout';
+import { volunteerClosesLabel } from './volunteer-window';
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 const MAX_ATTEMPTS = 4;
@@ -394,10 +395,10 @@ export function statusChangeEmail(args: {
 /*
  * Volunteer recruitment.
  *
- * The closing date is a commitment made in the email, so it lives here rather
- * than being retyped into copy — one place to change when the window moves.
+ * The closing date is not repeated here. It comes from `lib/volunteer-window`,
+ * which is the same value the form gate enforces — so the email can no longer
+ * promise a close the server does not apply.
  */
-const VOLUNTEER_CLOSES_ON = '6 November';
 
 const TEAM_LABELS: Record<string, string> = {
   publicity: 'Content & Publicity',
@@ -454,7 +455,7 @@ export function volunteerReceivedEmail(args: {
         : '',
       hoursPerWeek ? `Time you can give: ${HOURS_LABELS[hoursPerWeek] ?? hoursPerWeek}` : '',
       ``,
-      `Applications close on ${VOLUNTEER_CLOSES_ON}. Team leads read every one together, and you'll hear from us by email, or on WhatsApp if you're in the community.`,
+      `Applications close on ${volunteerClosesLabel()}. Team leads read every one together, and you'll hear from us by email, or on WhatsApp if you're in the community.`,
       ``,
       `If any of that is wrong, reply to this email and we'll fix it.`,
       ``,
@@ -467,7 +468,7 @@ export function volunteerReceivedEmail(args: {
       firstChoiceTeam,
       secondChoiceTeam,
       hoursPerWeek,
-      closesOn: VOLUNTEER_CLOSES_ON,
+      closesOn: volunteerClosesLabel(),
       whatsappUrl: communityUrl,
     }),
   };

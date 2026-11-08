@@ -7,6 +7,8 @@ import { clientIp } from '../../../lib/tokens';
 import { isValidSession, readSessionCookie } from '../../../lib/admin-auth';
 import { currentMember } from '../../../lib/member-auth';
 import { sendLoggedEmail, volunteerReceivedEmail } from '../../../lib/mailer';
+import { toCsv } from '../../../lib/csv';
+import { volunteerClosesAt, volunteerClosesLabel, volunteerWindowOpen } from '../../../lib/volunteer-window';
 
 const UID = 'api::volunteer-application.volunteer-application';
 
@@ -32,6 +34,18 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
    * copy exists purely for fast feedback and is never trusted.
    */
   async create(ctx) {
+    /*
+     * The window closes on a date, and the server enforces it. The form's own
+     * state is a convenience; without this check a direct POST would keep
+     * creating applications long after the acknowledgement email told people
+     * the window was shut.
+     */
+    if (!volunteerWindowOpen()) {
+      return ctx.forbidden(
+        `Volunteer applications closed on ${volunteerClosesLabel()}.`,
+      );
+    }
+
     /*
      * A member session is required. Identity comes from the linked `person`, so
      * this form never asks for a name or email — that was the duplication the
@@ -112,6 +126,21 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       violations: verdict.violations,
     });
   },
+  /**
+   * GET /api/volunteer-window
+   *
+   * Public state of the application window. The frontend reads this instead of
+   * holding its own copy of the closing date, so the form cannot advertise an
+   * open window that the server will reject.
+   */
+  async window(ctx) {
+    return ctx.send({
+      open: volunteerWindowOpen(),
+      closesOn: volunteerClosesLabel(),
+      closesAt: volunteerClosesAt().toISOString(),
+    });
+  },
+
   /**
    * GET /api/admin/volunteer-application?status=...
    */
@@ -214,5 +243,74 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     await strapi.documents(UID).delete({ documentId });
 
     return ctx.send({ ok: true, documentId, deleted: true });
+  },
+
+  /**
+   * GET /api/admin/volunteer-application/export.csv
+   *
+   * Every application joined to its person, as a spreadsheet. Identity comes
+   * from `person`; only the volunteer answers live on the application itself.
+   */
+  async adminExportCsv(ctx) {
+    if (!isAdmin(ctx)) return ctx.unauthorized('Admin session required.');
+
+    const rows = (await strapi.documents(UID).findMany({
+      sort: 'submittedAt:desc',
+      limit: 2000,
+      populate: ['person'],
+    })) as any[];
+
+    const headers = [
+      'submitted_at',
+      'name',
+      'email',
+      'phone',
+      'matric_no',
+      'department',
+      'level',
+      'first_choice_team',
+      'second_choice_team',
+      'contributions',
+      'tools',
+      'hours_per_week',
+      'days_available',
+      'experience',
+      'dcu_experience',
+      'consent_contact',
+      'consent_media',
+      'status',
+      'review_note',
+      'person_id',
+    ];
+
+    const body = rows.map((row) => [
+      row.submittedAt,
+      row.person?.fullName ?? '',
+      row.person?.email ?? '',
+      row.person?.phone ?? '',
+      row.person?.matricNo ?? '',
+      row.person?.departmentName ?? '',
+      row.person?.level ?? '',
+      row.firstChoiceTeam ?? '',
+      row.secondChoiceTeam ?? '',
+      row.contributions ?? [],
+      row.tools ?? [],
+      row.hoursPerWeek ?? '',
+      row.daysAvailable ?? [],
+      row.experience ?? '',
+      row.dcuExperience ?? '',
+      row.consentContact ? 'yes' : 'no',
+      row.consentMedia ? 'yes' : 'no',
+      row.reviewStatus ?? '',
+      row.reviewNote ?? '',
+      row.person?.documentId ?? '',
+    ]);
+
+    ctx.set('Content-Type', 'text/csv; charset=utf-8');
+    ctx.set(
+      'Content-Disposition',
+      'attachment; filename="volunteer-applications.csv"',
+    );
+    return ctx.send(toCsv(headers, body));
   },
 }));

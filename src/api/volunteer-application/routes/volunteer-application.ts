@@ -17,12 +17,24 @@ export default {
       handler: 'api::volunteer-application.volunteer-application.create',
       config: { auth: false, policies: [], middlewares: [] },
     },
+    {
+      method: 'GET',
+      path: '/volunteer-window',
+      handler: 'api::volunteer-application.volunteer-application.window',
+      config: { auth: false, policies: [], middlewares: [] },
+    },
 
     // ------------------------------------------------------------- admin
     {
       method: 'GET',
       path: '/admin/volunteer-application',
       handler: 'api::volunteer-application.volunteer-application.adminList',
+      config: { auth: false, policies: [], middlewares: [] },
+    },
+    {
+      method: 'GET',
+      path: '/admin/volunteer-application/export.csv',
+      handler: 'api::volunteer-application.volunteer-application.adminExportCsv',
       config: { auth: false, policies: [], middlewares: [] },
     },
     {
