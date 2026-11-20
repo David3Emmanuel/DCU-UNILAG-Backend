@@ -22,7 +22,9 @@ import {
   statusChangeEmail,
   teamSummaryEmail,
   volunteerReceivedEmail,
+  volunteerInterviewInviteEmail,
 } from '../../../lib/mailer';
+import { interviewBookingUrl, teamLabel } from '../../../lib/calcom';
 import { issueMagicLink } from '../../../lib/member-auth';
 import { renderMagicLink } from '../../../lib/email-layout';
 import { toCsv } from '../../../lib/csv';
@@ -48,6 +50,14 @@ function buildTestEmail(template: string): { subject: string; text: string; html
       firstChoiceTeam: 'sponsorship',
       secondChoiceTeam: 'publicity',
       hoursPerWeek: 'three-five',
+    });
+  }
+
+  if (template === 'volunteer.interview_invite') {
+    return volunteerInterviewInviteEmail({
+      fullName: 'Amaka Okonkwo',
+      team: teamLabel('programs'),
+      bookingUrl: interviewBookingUrl('programs') ?? '',
     });
   }
 

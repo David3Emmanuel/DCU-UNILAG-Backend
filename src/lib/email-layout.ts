@@ -272,6 +272,36 @@ export function renderVolunteerReceived(args: {
  * Sign-in link
  * ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ *
+ * Interview invitation
+ * ------------------------------------------------------------------ */
+
+export function renderVolunteerInvite(args: {
+  fullName: string;
+  team: string;
+  bookingUrl: string;
+}): string {
+  const { fullName, team, bookingUrl } = args;
+  const firstName = fullName.trim().split(' ')[0] || 'there';
+
+  return renderEmail({
+    preheader: `Your ${team} team interview. Pick a 15-minute slot.`,
+    heading: `Let's talk, ${firstName}.`,
+    paragraphs: [
+      `We've read your volunteer application and we'd like to talk to you about joining the ${escapeHtml(team)} team.`,
+      `It's a 15-minute conversation, not a formal interview. Pick whichever slot works for you.`,
+    ],
+    facts: [
+      { label: 'Team', value: team },
+      { label: 'Length', value: '15 minutes' },
+    ],
+    ctaLabel: 'Pick a time',
+    ctaUrl: bookingUrl,
+    footerNote:
+      "Can't find a slot that works? Reply to this email and we'll sort one out.",
+  });
+}
+
 export function renderMagicLink(args: {
   fullName: string;
   link: string;

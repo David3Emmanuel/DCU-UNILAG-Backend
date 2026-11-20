@@ -18,7 +18,7 @@
  * `auth` drains before `bulk`.
  */
 
-import { renderVolunteerReceived } from './email-layout';
+import { renderVolunteerReceived, renderVolunteerInvite } from './email-layout';
 import { volunteerClosesLabel } from './volunteer-window';
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
@@ -471,5 +471,39 @@ export function volunteerReceivedEmail(args: {
       closesOn: volunteerClosesLabel(),
       whatsappUrl: communityUrl,
     }),
+  };
+}
+
+/**
+ * Interview invitation, sent when an application is marked shortlisted.
+ *
+ * The booking URL is passed in rather than derived here, so the team-to-cal.com
+ * mapping lives in one place (`lib/calcom`) instead of being implied by a string
+ * pattern.
+ */
+export function volunteerInterviewInviteEmail(args: {
+  fullName: string;
+  team: string;
+  bookingUrl: string;
+}) {
+  const { fullName, team, bookingUrl } = args;
+  const firstName = fullName.trim().split(' ')[0] || 'there';
+
+  return {
+    subject: `Your ${team} interview at Data Community UNILAG`,
+    text: [
+      `Hi ${firstName},`,
+      ``,
+      `We've read your volunteer application and we'd like to talk to you about joining the ${team} team.`,
+      ``,
+      `It's a 15-minute conversation, not a formal interview. Pick whichever slot works for you:`,
+      ``,
+      bookingUrl,
+      ``,
+      `If none of the slots work, reply to this email and we'll sort one out.`,
+      ``,
+      `Data Community UNILAG`,
+    ].join('\n'),
+    html: renderVolunteerInvite({ fullName, team, bookingUrl }),
   };
 }
