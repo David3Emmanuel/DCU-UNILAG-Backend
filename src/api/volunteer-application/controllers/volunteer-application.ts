@@ -7,7 +7,8 @@ import {
 import { clientIp } from '../../../lib/tokens';
 import { isValidSession, readSessionCookie } from '../../../lib/admin-auth';
 import { currentMember } from '../../../lib/member-auth';
-import { sendLoggedEmail, volunteerReceivedEmail } from '../../../lib/mailer';
+import { sendLoggedEmail, volunteerReceivedEmail, volunteerInterviewInviteEmail } from '../../../lib/mailer';
+import { interviewBookingUrl, teamLabel } from '../../../lib/calcom';
 import { toCsv } from '../../../lib/csv';
 import { volunteerClosesAt, volunteerClosesLabel, volunteerWindowOpen } from '../../../lib/volunteer-window';
 
@@ -220,7 +221,10 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       return ctx.badRequest(`assignedTeam must be one of: ${TEAMS.join(', ')}.`);
     }
 
-    const existing = await strapi.documents(UID).findOne({ documentId });
+    const existing: any = await strapi.documents(UID).findOne({
+      documentId,
+      populate: ['person'],
+    });
     if (!existing) return ctx.notFound();
 
     /*
@@ -237,7 +241,44 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       data: data as never,
     });
 
-    return ctx.send({ ok: true, documentId, status });
+    /*
+     * Send the interview invitation from the route, not only the lifecycle hook.
+     * The hook covers edits made in the admin panel; this covers every API
+     * caller, and is the path the bulk shortlist uses. `inviteSentForTeam` keeps
+     * the two from double-sending: whichever runs second sees the team already
+     * recorded and skips.
+     */
+    let invited = false;
+
+    if (status === 'shortlisted') {
+      const target = assignedTeam || existing.assignedTeam || existing.firstChoiceTeam;
+      const bookingUrl = interviewBookingUrl(target);
+      const email = existing.person?.email;
+
+      if (target && bookingUrl && email && existing.inviteSentForTeam !== target) {
+        const result = await sendLoggedEmail({
+          strapi,
+          to: email,
+          ...volunteerInterviewInviteEmail({
+            fullName: existing.person?.fullName ?? '',
+            team: teamLabel(target),
+            bookingUrl,
+          }),
+          template: 'volunteer.interview_invite',
+        });
+
+        invited = Boolean((result as any)?.sent);
+
+        if (invited) {
+          await strapi.documents(UID).update({
+            documentId,
+            data: { inviteSentForTeam: target } as never,
+          });
+        }
+      }
+    }
+
+    return ctx.send({ ok: true, documentId, status, invited });
   },
 
   /**
