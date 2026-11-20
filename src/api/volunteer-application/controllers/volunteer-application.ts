@@ -1,5 +1,6 @@
 import { factories } from '@strapi/strapi';
 import {
+  TEAMS,
   evaluateVolunteerApplication,
   sanitizeVolunteerPayload,
 } from '../../../lib/volunteerRules';
@@ -184,6 +185,8 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
         // Exposed as `status` so the REST contract stays put; the stored
         // attribute is `reviewStatus` because `status` is reserved by Strapi.
         status: row.reviewStatus,
+        assignedTeam: row.assignedTeam,
+        inviteSentForTeam: row.inviteSentForTeam,
         reviewNote: row.reviewNote,
         submittedAt: row.submittedAt,
       })),
@@ -205,6 +208,7 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     const body = (ctx.request.body as any)?.data ?? ctx.request.body ?? {};
     const status = String(body.status ?? '').trim();
     const note = String(body.note ?? '').trim();
+    const assignedTeam = body.assignedTeam ? String(body.assignedTeam).trim() : '';
 
     if (!(STATUSES as readonly string[]).includes(status)) {
       return ctx.badRequest(`Status must be one of: ${STATUSES.join(', ')}.`);
@@ -212,13 +216,25 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     if (note.length < 3) {
       return ctx.badRequest('Add a short note explaining the change.');
     }
+    if (assignedTeam && !(TEAMS as readonly string[]).includes(assignedTeam)) {
+      return ctx.badRequest(`assignedTeam must be one of: ${TEAMS.join(', ')}.`);
+    }
 
     const existing = await strapi.documents(UID).findOne({ documentId });
     if (!existing) return ctx.notFound();
 
+    /*
+     * `assignedTeam` decides which team's booking link the invitation carries.
+     * Omitted, it stays unset and the invite falls back to the applicant's first
+     * choice; supplied, it re-targets the interview — and the lifecycle hook
+     * re-sends the corrected link.
+     */
+    const data: Record<string, unknown> = { reviewStatus: status, reviewNote: note };
+    if (assignedTeam) data.assignedTeam = assignedTeam;
+
     await strapi.documents(UID).update({
       documentId,
-      data: { reviewStatus: status, reviewNote: note } as never,
+      data: data as never,
     });
 
     return ctx.send({ ok: true, documentId, status });

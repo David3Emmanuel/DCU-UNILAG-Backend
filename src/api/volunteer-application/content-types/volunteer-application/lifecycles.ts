@@ -22,6 +22,39 @@ function strapiInstance(): any {
   return (globalThis as any).strapi;
 }
 
+/**
+ * Send one invitation. Returns whether it was accepted.
+ *
+ * A mail failure must never surface as a failed status change — the review step
+ * already happened, and the outbox has recorded the reason.
+ */
+async function sendInterviewInvite(args: {
+  email: string;
+  fullName: string;
+  team: string;
+  bookingUrl: string;
+}): Promise<boolean> {
+  try {
+    const result = await sendLoggedEmail({
+      strapi: strapiInstance(),
+      to: args.email,
+      ...volunteerInterviewInviteEmail({
+        fullName: args.fullName,
+        team: teamLabel(args.team),
+        bookingUrl: args.bookingUrl,
+      }),
+      template: 'volunteer.interview_invite',
+    });
+
+    return Boolean((result as any)?.sent);
+  } catch (err: any) {
+    strapiInstance().log.error(
+      `[volunteers] interview invite failed for ${args.email}: ${String(err?.message ?? err)}`,
+    );
+    return false;
+  }
+}
+
 export default {
   async beforeUpdate(event: any) {
     const documentId = event.params?.where?.documentId;
@@ -44,35 +77,50 @@ export default {
     const updated = event.result;
     if (!previous || !updated) return;
 
-    // Only the transition into `shortlisted`.
-    if (previous.reviewStatus === 'shortlisted') return;
-    if (updated.reviewStatus !== 'shortlisted') return;
+    /*
+     * The team the interviewee is being sent to. `assignedTeam` wins over the
+     * applicant's first choice, because the booking link is a promise about who
+     * will interview them — and teams have vastly different capacity. First
+     * choice is the fallback so a bulk shortlist needs no extra decisions.
+     */
+    const target = updated.assignedTeam ?? updated.firstChoiceTeam;
+    if (!target) return;
+
+    const becameShortlisted =
+      previous.reviewStatus !== 'shortlisted' && updated.reviewStatus === 'shortlisted';
+    const reassigned =
+      previous.reviewStatus === 'shortlisted' &&
+      updated.reviewStatus === 'shortlisted' &&
+      previous.assignedTeam !== updated.assignedTeam;
+
+    if (!becameShortlisted && !reassigned) return;
+
+    // Already invited to exactly this team: re-saving sends nothing.
+    if (updated.inviteSentForTeam === target) return;
 
     const person = previous.person ?? updated.person;
     const email = person?.email;
     if (!email) return;
 
-    const team = updated.firstChoiceTeam ?? previous.firstChoiceTeam;
-    const bookingUrl = interviewBookingUrl(team);
+    const bookingUrl = interviewBookingUrl(target);
     if (!bookingUrl) return;
 
-    try {
-      await sendLoggedEmail({
-        strapi: strapiInstance(),
-        to: email,
-        ...volunteerInterviewInviteEmail({
-          fullName: person.fullName ?? '',
-          team: teamLabel(team),
-          bookingUrl,
-        }),
-        template: 'volunteer.interview_invite',
-      });
-    } catch (err: any) {
-      // The status change already happened; a mail failure is recorded by the
-      // outbox and must not be reported as a failed update.
-      strapiInstance().log.error(
-        `[volunteers] interview invite failed for ${email}: ${String(err?.message ?? err)}`,
-      );
+    const sent = await sendInterviewInvite({
+      email,
+      fullName: person.fullName ?? '',
+      team: target,
+      bookingUrl,
+    });
+
+    /*
+     * Record which team was invited. Writing this fires the lifecycle again;
+     * the guard above skips it because neither the status nor the assignment
+     * changed, so it terminates after one extra no-op pass.
+     */
+    if (sent) {
+      await strapiInstance()
+        .documents(UID)
+        .update({ documentId: updated.documentId, data: { inviteSentForTeam: target } });
     }
   },
 };

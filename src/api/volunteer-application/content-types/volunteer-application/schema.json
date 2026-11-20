@@ -57,6 +57,13 @@
       "enum": ["new", "shortlisted", "interviewing", "accepted", "declined", "withdrawn"],
       "default": "new"
     },
+    "assignedTeam": {
+      "type": "enumeration",
+      "enum": ["publicity", "design", "sponsorship", "welfare", "training", "programs"]
+    },
+    "inviteSentForTeam": {
+      "type": "string"
+    },
     "reviewNote": {
       "type": "text"
     },
