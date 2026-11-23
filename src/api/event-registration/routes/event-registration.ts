@@ -87,6 +87,12 @@ export default {
     },
     {
       method: 'POST',
+      path: '/admin/email/send',
+      handler: 'api::event-registration.event-registration.adminSendEmail',
+      config: { auth: false, policies: [], middlewares: [] },
+    },
+    {
+      method: 'POST',
       path: '/admin/email/test',
       handler: 'api::event-registration.event-registration.adminTestEmail',
       config: { auth: false, policies: [], middlewares: [] },

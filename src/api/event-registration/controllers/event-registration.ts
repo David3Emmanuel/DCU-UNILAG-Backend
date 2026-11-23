@@ -825,6 +825,40 @@ export default factories.createCoreController(
     },
 
     /**
+     * POST /api/admin/email/send
+     *
+     * Send arbitrary copy through the outbox. One-off messages to applicants
+     * (a scheduling correction, a decision) get the same logging, retry and
+     * daily ceiling as templated mail, instead of going through someone's
+     * personal inbox where nothing records that it was sent.
+     */
+    async adminSendEmail(ctx) {
+      if (!isAdmin(ctx)) return ctx.unauthorized('Admin session required.');
+
+      const body = (ctx.request.body as any)?.data ?? ctx.request.body ?? {};
+      const to = String(body.to ?? '').trim();
+      const subject = String(body.subject ?? '').trim();
+      const text = String(body.text ?? '').trim();
+
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
+        return ctx.badRequest('Provide a valid `to` address.');
+      }
+      if (!subject || !text) {
+        return ctx.badRequest('Provide `subject` and `text`.');
+      }
+
+      const result = await sendLoggedEmail({
+        strapi,
+        to,
+        subject,
+        text,
+        template: 'admin.custom',
+      });
+
+      return ctx.send({ ok: true, to, ...result });
+    },
+
+    /**
      * POST /api/admin/auth/link
      *
      * Issues a fresh sign-in link for a member and returns it, without sending
