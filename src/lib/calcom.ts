@@ -14,6 +14,9 @@ const SLUGS: Record<string, string> = {
   design: 'design-team-interview',
   programs: 'programs-team-interview',
   publicity: 'publicity-team-interview',
+  // Content has no cal.com event type of its own yet, so it shares Publicity's.
+  // Replace this the moment a Content event type exists.
+  content: 'publicity-team-interview',
   sponsorship: 'sponsorship-team-interview',
   training: 'training-team-interview',
   welfare: 'welfare-team-interview',
@@ -32,9 +35,10 @@ export function interviewBookingUrl(team: string | null | undefined): string | n
 
 /** Human label for a team value, used in the email copy. */
 const TEAM_LABELS: Record<string, string> = {
+  content: 'Content',
   design: 'Design',
   programs: 'Programs',
-  publicity: 'Content & Publicity',
+  publicity: 'Publicity',
   sponsorship: 'Sponsorship',
   training: 'Training',
   welfare: 'Welfare',

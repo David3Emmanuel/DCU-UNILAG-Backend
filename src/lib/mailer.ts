@@ -401,7 +401,8 @@ export function statusChangeEmail(args: {
  */
 
 const TEAM_LABELS: Record<string, string> = {
-  publicity: 'Content & Publicity',
+  content: 'Content',
+  publicity: 'Publicity',
   design: 'Design',
   sponsorship: 'Sponsorship',
   welfare: 'Welfare',

@@ -19,11 +19,11 @@
     },
     "firstChoiceTeam": {
       "type": "enumeration",
-      "enum": ["publicity", "design", "sponsorship", "welfare", "training", "programs"]
+      "enum": ["content", "publicity", "design", "sponsorship", "welfare", "training", "programs"]
     },
     "secondChoiceTeam": {
       "type": "enumeration",
-      "enum": ["publicity", "design", "sponsorship", "welfare", "training", "programs", "no-preference"]
+      "enum": ["content", "publicity", "design", "sponsorship", "welfare", "training", "programs", "no-preference"]
     },
     "contributions": {
       "type": "json"
@@ -59,7 +59,7 @@
     },
     "assignedTeam": {
       "type": "enumeration",
-      "enum": ["publicity", "design", "sponsorship", "welfare", "training", "programs"]
+      "enum": ["content", "publicity", "design", "sponsorship", "welfare", "training", "programs"]
     },
     "inviteSentForTeam": {
       "type": "string"

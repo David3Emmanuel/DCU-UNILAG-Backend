@@ -11,10 +11,12 @@
  */
 
 /*
- * The six teams from the Call for Volunteers flyer. `publicity` is the stored
- * value for "Content & Publicity" — kept as-is so existing rows stay valid.
+ * The teams from the Call for Volunteers. `content` and `publicity` were split
+ * out of the single "Content & Publicity" team; rows created before the split
+ * still carry `publicity`.
  */
 export const TEAMS = [
+  'content',
   'publicity',
   'design',
   'sponsorship',
