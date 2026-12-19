@@ -270,6 +270,34 @@ export function renderVolunteerReceived(args: {
 }
 
 /* ------------------------------------------------------------------ *
+ * Volunteer welcome (accepted)
+ * ------------------------------------------------------------------ */
+
+export function renderVolunteerWelcome(args: {
+  fullName: string;
+  team: string;
+  whatsappUrl: string;
+  calendarUrl: string;
+}): string {
+  const { fullName, team, whatsappUrl, calendarUrl } = args;
+  const name = escapeHtml(fullName.trim()) || 'there';
+
+  return renderEmail({
+    preheader: `Welcome to the ${team} team.`,
+    heading: `Welcome to the ${escapeHtml(team)} team, ${name}.`,
+    paragraphs: [
+      `Thank you for interviewing with us. We'd love to have you on the ${escapeHtml(team)} team.`,
+      `Join the volunteer WhatsApp group to meet everyone, and add the community calendar so you don't miss a session:`,
+      `<a href="${escapeHtml(calendarUrl)}" style="color:${AMBER};font-weight:600;text-decoration:underline;">Add the community calendar</a>`,
+      `We'll be in touch about onboarding and your first tasks.`,
+    ],
+    ctaLabel: 'Join the WhatsApp group',
+    ctaUrl: whatsappUrl,
+    footerNote: 'Looking forward to working with you.',
+  });
+}
+
+/* ------------------------------------------------------------------ *
  * Sign-in link
  * ------------------------------------------------------------------ */
 

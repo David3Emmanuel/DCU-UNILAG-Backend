@@ -7,8 +7,9 @@ import {
 import { clientIp } from '../../../lib/tokens';
 import { isValidSession, readSessionCookie } from '../../../lib/admin-auth';
 import { currentMember } from '../../../lib/member-auth';
-import { sendLoggedEmail, volunteerReceivedEmail, volunteerInterviewInviteEmail } from '../../../lib/mailer';
+import { sendLoggedEmail, volunteerReceivedEmail, volunteerInterviewInviteEmail, volunteerWelcomeEmail } from '../../../lib/mailer';
 import { interviewBookingUrl, teamLabel } from '../../../lib/calcom';
+import { volunteerLinks } from '../../../lib/volunteer-onboarding';
 import { toCsv } from '../../../lib/csv';
 import { volunteerClosesAt, volunteerClosesLabel, volunteerWindowOpen } from '../../../lib/volunteer-window';
 
@@ -278,7 +279,40 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       }
     }
 
-    return ctx.send({ ok: true, documentId, status, invited });
+    /*
+     * Acceptance sends the welcome email, on the transition into `accepted` only.
+     * `notify: false` exists for records accepted without mailing anyone (an
+     * existing volunteer retained, for example).
+     */
+    let welcomed = false;
+
+    if (
+      status === 'accepted' &&
+      body.notify !== false &&
+      existing.reviewStatus !== 'accepted'
+    ) {
+      const target = assignedTeam || existing.assignedTeam || existing.firstChoiceTeam;
+      const email = existing.person?.email;
+
+      if (target && email) {
+        const links = volunteerLinks();
+        const result = await sendLoggedEmail({
+          strapi,
+          to: email,
+          ...volunteerWelcomeEmail({
+            fullName: existing.person?.fullName ?? '',
+            team: teamLabel(target),
+            whatsappUrl: links.whatsapp,
+            calendarUrl: links.calendar,
+          }),
+          template: 'volunteer.welcome',
+        });
+
+        welcomed = Boolean((result as any)?.sent);
+      }
+    }
+
+    return ctx.send({ ok: true, documentId, status, invited, welcomed });
   },
 
   /**

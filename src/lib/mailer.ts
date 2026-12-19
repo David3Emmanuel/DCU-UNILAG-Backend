@@ -18,7 +18,7 @@
  * `auth` drains before `bulk`.
  */
 
-import { renderVolunteerReceived, renderVolunteerInvite } from './email-layout';
+import { renderVolunteerReceived, renderVolunteerInvite, renderVolunteerWelcome } from './email-layout';
 import { volunteerClosesLabel } from './volunteer-window';
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
@@ -506,5 +506,42 @@ export function volunteerInterviewInviteEmail(args: {
       `Data Community UNILAG`,
     ].join('\n'),
     html: renderVolunteerInvite({ fullName, team, bookingUrl }),
+  };
+}
+
+/**
+ * Acceptance email, sent once the team decisions are made.
+ *
+ * Carries the WhatsApp invite and the community calendar, the two things a new
+ * volunteer needs before their first task.
+ */
+export function volunteerWelcomeEmail(args: {
+  fullName: string;
+  team: string;
+  whatsappUrl: string;
+  calendarUrl: string;
+}) {
+  const { fullName, team, whatsappUrl, calendarUrl } = args;
+
+  return {
+    subject: `Welcome to the ${team} team!`,
+    text: [
+      `Hi ${fullName},`,
+      ``,
+      `Thank you for interviewing with us. We'd love to have you on the ${team} team.`,
+      ``,
+      `Join the volunteer WhatsApp group to meet everyone:`,
+      whatsappUrl,
+      ``,
+      `Add the community calendar so you don't miss a session:`,
+      calendarUrl,
+      ``,
+      `We'll be in touch about onboarding and your first tasks.`,
+      ``,
+      `Looking forward to working with you.`,
+      ``,
+      `Data Community UNILAG`,
+    ].join('\n'),
+    html: renderVolunteerWelcome({ fullName, team, whatsappUrl, calendarUrl }),
   };
 }

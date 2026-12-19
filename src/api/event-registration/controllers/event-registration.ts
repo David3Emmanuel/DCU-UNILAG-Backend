@@ -23,8 +23,10 @@ import {
   teamSummaryEmail,
   volunteerReceivedEmail,
   volunteerInterviewInviteEmail,
+  volunteerWelcomeEmail,
 } from '../../../lib/mailer';
 import { interviewBookingUrl, teamLabel } from '../../../lib/calcom';
+import { volunteerLinks } from '../../../lib/volunteer-onboarding';
 import { issueMagicLink } from '../../../lib/member-auth';
 import { renderMagicLink } from '../../../lib/email-layout';
 import { toCsv } from '../../../lib/csv';
@@ -58,6 +60,16 @@ function buildTestEmail(template: string): { subject: string; text: string; html
       fullName: 'Amaka Okonkwo',
       team: teamLabel('programs'),
       bookingUrl: interviewBookingUrl('programs') ?? '',
+    });
+  }
+
+  if (template === 'volunteer.welcome') {
+    const links = volunteerLinks();
+    return volunteerWelcomeEmail({
+      fullName: 'Amaka Okonkwo',
+      team: 'Content',
+      whatsappUrl: links.whatsapp,
+      calendarUrl: links.calendar,
     });
   }
 
@@ -839,6 +851,7 @@ export default factories.createCoreController(
       const to = String(body.to ?? '').trim();
       const subject = String(body.subject ?? '').trim();
       const text = String(body.text ?? '').trim();
+      const html = body.html ? String(body.html) : undefined;
 
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
         return ctx.badRequest('Provide a valid `to` address.');
@@ -852,6 +865,7 @@ export default factories.createCoreController(
         to,
         subject,
         text,
+        html,
         template: 'admin.custom',
       });
 
