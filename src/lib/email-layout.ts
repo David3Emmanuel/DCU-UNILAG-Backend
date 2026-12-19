@@ -30,6 +30,12 @@ export interface EmailFact {
   value: string;
 }
 
+export interface EmailCta {
+  label: string;
+  url: string;
+  background?: string;
+}
+
 export interface EmailOptions {
   preheader: string;
   heading: string;
@@ -38,6 +44,8 @@ export interface EmailOptions {
   ctaLabel?: string;
   ctaUrl?: string;
   ctaBackground?: string;
+  ctas?: EmailCta[];
+  afterCta?: string[];
   footerNote?: string;
 }
 
@@ -117,6 +125,8 @@ export function renderEmail(options: EmailOptions): string {
     ctaLabel,
     ctaUrl,
     ctaBackground = AMBER,
+    ctas,
+    afterCta = [],
     footerNote,
   } = options;
 
@@ -140,17 +150,32 @@ export function renderEmail(options: EmailOptions): string {
       </table>`
       : '';
 
-  const ctaBlock =
-    ctaLabel && ctaUrl
-      ? `
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 4px 0;">
+  const buttons: EmailCta[] =
+    ctas && ctas.length > 0
+      ? ctas
+      : ctaLabel && ctaUrl
+        ? [{ label: ctaLabel, url: ctaUrl, background: ctaBackground }]
+        : [];
+
+  const ctaBlock = buttons
+    .map(
+      (button, index) => `
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:${index === 0 ? '28px 0 0 0' : '12px 0 0 0'};">
         <tr>
-          <td style="background:${ctaBackground};border-radius:999px;">
-            <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:13px 26px;font-family:${FONT};font-size:15px;font-weight:600;color:${INK};text-decoration:none;">${escapeHtml(ctaLabel)}</a>
+          <td style="background:${button.background ?? AMBER};border-radius:999px;">
+            <a href="${escapeHtml(button.url)}" style="display:inline-block;padding:13px 26px;font-family:${FONT};font-size:15px;font-weight:600;color:${INK};text-decoration:none;">${escapeHtml(button.label)}</a>
           </td>
         </tr>
-      </table>`
-      : '';
+      </table>`,
+    )
+    .join('');
+
+  const afterCtaBlock = afterCta
+    .map(
+      (text) =>
+        `<p style="margin:16px 0 0 0;font-family:${FONT};font-size:14px;line-height:1.65;color:${INK_FAINT};">${text}</p>`,
+    )
+    .join('');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -185,6 +210,7 @@ export function renderEmail(options: EmailOptions): string {
               .join('')}
             ${factsBlock}
             ${ctaBlock}
+            ${afterCtaBlock}
           </td>
         </tr>
         <tr>
@@ -290,14 +316,18 @@ export function renderVolunteerWelcome(args: {
     heading: `Welcome to the ${escapeHtml(team)} team, ${name}.`,
     paragraphs: [
       `Thank you for interviewing with us. We'd love to have you on the ${escapeHtml(team)} team.`,
-      `Join the volunteer WhatsApp group to meet everyone, and add the community calendar so you don't miss a session:`,
-      `<a href="${escapeHtml(whatsappUrl)}" style="color:${WHATSAPP_GREEN};font-weight:600;text-decoration:underline;word-break:break-all;">${escapeHtml(whatsappUrl)}</a><br>`,
-      `<a href="${escapeHtml(calendarUrl)}" style="color:${AMBER};font-weight:600;text-decoration:underline;word-break:break-all;">${escapeHtml(calendarUrl)}</a>`,
+      `Join the volunteer WhatsApp group to meet everyone, and add the community calendar so you don't miss a session.`,
       `We'll be in touch about onboarding and your first tasks.`,
     ],
-    ctaLabel: 'Join the WhatsApp group',
-    ctaUrl: whatsappUrl,
-    ctaBackground: WHATSAPP_GREEN,
+    ctas: [
+      { label: 'Join the WhatsApp group', url: whatsappUrl, background: WHATSAPP_GREEN },
+      { label: 'Add the community calendar', url: calendarUrl, background: AMBER },
+    ],
+    afterCta: [
+      `If a button doesn't work, copy these links:`,
+      `<a href="${escapeHtml(whatsappUrl)}">${escapeHtml(whatsappUrl)}</a>`,
+      `<a href="${escapeHtml(calendarUrl)}">${escapeHtml(calendarUrl)}</a>`,
+    ],
     footerNote: 'Looking forward to working with you.',
   });
 }
