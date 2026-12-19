@@ -19,6 +19,7 @@ const INK_FAINT = '#6b7280';
 const GREEN = '#28a444';
 const BLUE = '#0854c8';
 const AMBER = '#f39c11';
+const WHATSAPP_GREEN = '#25D366';
 const BORDER = '#e3e5ee';
 
 const FONT =
@@ -36,6 +37,7 @@ export interface EmailOptions {
   facts?: EmailFact[];
   ctaLabel?: string;
   ctaUrl?: string;
+  ctaBackground?: string;
   footerNote?: string;
 }
 
@@ -114,6 +116,7 @@ export function renderEmail(options: EmailOptions): string {
     facts = [],
     ctaLabel,
     ctaUrl,
+    ctaBackground = AMBER,
     footerNote,
   } = options;
 
@@ -142,7 +145,7 @@ export function renderEmail(options: EmailOptions): string {
       ? `
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 4px 0;">
         <tr>
-          <td style="background:${AMBER};border-radius:999px;">
+          <td style="background:${ctaBackground};border-radius:999px;">
             <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:13px 26px;font-family:${FONT};font-size:15px;font-weight:600;color:${INK};text-decoration:none;">${escapeHtml(ctaLabel)}</a>
           </td>
         </tr>
@@ -288,12 +291,13 @@ export function renderVolunteerWelcome(args: {
     paragraphs: [
       `Thank you for interviewing with us. We'd love to have you on the ${escapeHtml(team)} team.`,
       `Join the volunteer WhatsApp group to meet everyone, and add the community calendar so you don't miss a session:`,
-      `<a href="${escapeHtml(whatsappUrl)}" style="color:${AMBER};font-weight:600;text-decoration:underline;word-break:break-all;">${escapeHtml(whatsappUrl)}</a><br>`,
+      `<a href="${escapeHtml(whatsappUrl)}" style="color:${WHATSAPP_GREEN};font-weight:600;text-decoration:underline;word-break:break-all;">${escapeHtml(whatsappUrl)}</a><br>`,
       `<a href="${escapeHtml(calendarUrl)}" style="color:${AMBER};font-weight:600;text-decoration:underline;word-break:break-all;">${escapeHtml(calendarUrl)}</a>`,
       `We'll be in touch about onboarding and your first tasks.`,
     ],
     ctaLabel: 'Join the WhatsApp group',
     ctaUrl: whatsappUrl,
+    ctaBackground: WHATSAPP_GREEN,
     footerNote: 'Looking forward to working with you.',
   });
 }
