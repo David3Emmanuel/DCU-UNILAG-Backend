@@ -18,7 +18,7 @@
  * `auth` drains before `bulk`.
  */
 
-import { renderVolunteerReceived, renderVolunteerInvite, renderVolunteerWelcome } from './email-layout';
+import { renderVolunteerReceived, renderVolunteerInvite, renderVolunteerWelcome, renderVolunteerDecline } from './email-layout';
 import { volunteerClosesLabel } from './volunteer-window';
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
@@ -543,5 +543,26 @@ export function volunteerWelcomeEmail(args: {
       `Data Community UNILAG`,
     ].join('\n'),
     html: renderVolunteerWelcome({ fullName, team, whatsappUrl, calendarUrl }),
+  };
+}
+
+/**
+ * Decline email, sent once the team decisions are made.
+ */
+export function volunteerDeclineEmail(args: { fullName: string }) {
+  const { fullName } = args;
+
+  return {
+    subject: 'Your volunteer application',
+    text: [
+      `Hi ${fullName},`,
+      ``,
+      `Thank you for taking the time to interview with us. We've filled our volunteer teams for this session, and we're not able to offer you a place.`,
+      ``,
+      `We really appreciate your interest, and we'd love to see you apply again next session.`,
+      ``,
+      `Data Community UNILAG`,
+    ].join('\n'),
+    html: renderVolunteerDecline({ fullName }),
   };
 }

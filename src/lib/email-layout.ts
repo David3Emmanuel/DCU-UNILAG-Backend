@@ -333,6 +333,25 @@ export function renderVolunteerWelcome(args: {
 }
 
 /* ------------------------------------------------------------------ *
+ * Volunteer decline
+ * ------------------------------------------------------------------ */
+
+export function renderVolunteerDecline(args: { fullName: string }): string {
+  const { fullName } = args;
+  const name = escapeHtml(fullName.trim()) || 'there';
+
+  return renderEmail({
+    preheader: 'About your volunteer application.',
+    heading: `Thank you, ${name}.`,
+    paragraphs: [
+      `Thank you for taking the time to interview with us. We've filled our volunteer teams for this session, and we're not able to offer you a place.`,
+      `We really appreciate your interest, and we'd love to see you apply again next session.`,
+    ],
+    footerNote: 'Thank you for giving us your time.',
+  });
+}
+
+/* ------------------------------------------------------------------ *
  * Sign-in link
  * ------------------------------------------------------------------ */
 

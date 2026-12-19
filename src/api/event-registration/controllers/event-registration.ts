@@ -24,6 +24,7 @@ import {
   volunteerReceivedEmail,
   volunteerInterviewInviteEmail,
   volunteerWelcomeEmail,
+  volunteerDeclineEmail,
 } from '../../../lib/mailer';
 import { interviewBookingUrl, teamLabel } from '../../../lib/calcom';
 import { volunteerLinks } from '../../../lib/volunteer-onboarding';
@@ -71,6 +72,10 @@ function buildTestEmail(template: string): { subject: string; text: string; html
       whatsappUrl: links.whatsapp,
       calendarUrl: links.calendar,
     });
+  }
+
+  if (template === 'volunteer.decline') {
+    return volunteerDeclineEmail({ fullName: 'Amaka Okonkwo' });
   }
 
   if (template === 'auth.magic_link') {

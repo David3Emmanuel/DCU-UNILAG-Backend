@@ -7,7 +7,7 @@ import {
 import { clientIp } from '../../../lib/tokens';
 import { isValidSession, readSessionCookie } from '../../../lib/admin-auth';
 import { currentMember } from '../../../lib/member-auth';
-import { sendLoggedEmail, volunteerReceivedEmail, volunteerInterviewInviteEmail, volunteerWelcomeEmail } from '../../../lib/mailer';
+import { sendLoggedEmail, volunteerReceivedEmail, volunteerInterviewInviteEmail, volunteerWelcomeEmail, volunteerDeclineEmail } from '../../../lib/mailer';
 import { interviewBookingUrl, teamLabel } from '../../../lib/calcom';
 import { volunteerLinks } from '../../../lib/volunteer-onboarding';
 import { toCsv } from '../../../lib/csv';
@@ -312,7 +312,25 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       }
     }
 
-    return ctx.send({ ok: true, documentId, status, invited, welcomed });
+    let declined = false;
+
+    if (
+      status === 'declined' &&
+      body.notify !== false &&
+      existing.reviewStatus !== 'declined' &&
+      existing.person?.email
+    ) {
+      const result = await sendLoggedEmail({
+        strapi,
+        to: existing.person.email,
+        ...volunteerDeclineEmail({ fullName: existing.person?.fullName ?? '' }),
+        template: 'volunteer.decline',
+      });
+
+      declined = Boolean((result as any)?.sent);
+    }
+
+    return ctx.send({ ok: true, documentId, status, invited, welcomed, declined });
   },
 
   /**
