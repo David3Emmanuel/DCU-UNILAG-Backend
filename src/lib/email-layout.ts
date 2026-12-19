@@ -288,7 +288,8 @@ export function renderVolunteerWelcome(args: {
     paragraphs: [
       `Thank you for interviewing with us. We'd love to have you on the ${escapeHtml(team)} team.`,
       `Join the volunteer WhatsApp group to meet everyone, and add the community calendar so you don't miss a session:`,
-      `<a href="${escapeHtml(calendarUrl)}" style="color:${AMBER};font-weight:600;text-decoration:underline;">Add the community calendar</a>`,
+      `<a href="${escapeHtml(whatsappUrl)}" style="color:${AMBER};font-weight:600;text-decoration:underline;word-break:break-all;">${escapeHtml(whatsappUrl)}</a><br>`,
+      `<a href="${escapeHtml(calendarUrl)}" style="color:${AMBER};font-weight:600;text-decoration:underline;word-break:break-all;">${escapeHtml(calendarUrl)}</a>`,
       `We'll be in touch about onboarding and your first tasks.`,
     ],
     ctaLabel: 'Join the WhatsApp group',
