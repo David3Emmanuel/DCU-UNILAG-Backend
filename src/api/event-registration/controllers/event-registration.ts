@@ -81,7 +81,7 @@ function buildTestEmail(template: string): { subject: string; text: string; html
   if (template === 'auth.magic_link') {
     const link = `${SITE_URL()}/auth/verify?token=PREVIEW-TOKEN`;
     return {
-      subject: 'Your Data Community UNILAG sign-in link',
+      subject: 'Your Data Community, UNILAG sign-in link',
       text: [
         'Hi Amaka,',
         '',
@@ -91,20 +91,20 @@ function buildTestEmail(template: string): { subject: string; text: string; html
         '',
         "If you didn't ask for this, ignore it. Nothing changes, and the link expires on its own.",
         '',
-        'Data Community UNILAG',
+        'Data Community, UNILAG',
       ].join('\n'),
       html: renderMagicLink({ fullName: 'Amaka Okonkwo', link, minutes: 15 }),
     };
   }
 
   return {
-    subject: 'Data Community UNILAG · test send',
+    subject: 'Data Community, UNILAG · test send',
     text: [
-      'This is a test send from the Data Community UNILAG site.',
+      'This is a test send from the Data Community, UNILAG site.',
       '',
       'If you are reading it, the outbox, Resend and the sending domain are all working.',
       '',
-      'Data Community UNILAG',
+      'Data Community, UNILAG',
     ].join('\n'),
   };
 }

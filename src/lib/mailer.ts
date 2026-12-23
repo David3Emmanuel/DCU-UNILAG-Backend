@@ -43,7 +43,7 @@ interface SendArgs {
 }
 
 function fromAddress(): string {
-  return process.env.MAIL_FROM || 'Data Community UNILAG <hello@datacommunityunilag.com>';
+  return process.env.MAIL_FROM || '"Data Community, UNILAG" <hello@datacommunityunilag.com>';
 }
 
 function replyToAddress(): string | undefined {
@@ -324,7 +324,7 @@ export function teamSummaryEmail(args: {
       ``,
       `If you didn't submit this, reply to this email immediately.`,
       ``,
-      `— Data Community UNILAG`,
+      `— Data Community, UNILAG`,
     ]
       .filter(Boolean)
       .join('\n'),
@@ -356,7 +356,7 @@ export function memberConsentEmail(args: {
       ``,
       `This is the record we hold. Nothing else about you has been shared with anyone.`,
       ``,
-      `— Data Community UNILAG`,
+      `— Data Community, UNILAG`,
     ].join('\n'),
   };
 }
@@ -385,7 +385,7 @@ export function statusChangeEmail(args: {
       `Your registration for ${eventName} (team "${teamName}") has been ${readable[toStatus] ?? toStatus}.`,
       note ? `\nNote from the review team:\n${note}` : '',
       ``,
-      `— Data Community UNILAG`,
+      `— Data Community, UNILAG`,
     ]
       .filter(Boolean)
       .join('\n'),
@@ -448,7 +448,7 @@ export function volunteerReceivedEmail(args: {
     text: [
       `Hi ${fullName},`,
       ``,
-      `Your application to volunteer with Data Community UNILAG is in.`,
+      `Your application to volunteer with Data Community, UNILAG is in.`,
       ``,
       `First choice: ${TEAM_LABELS[firstChoiceTeam] ?? firstChoiceTeam}`,
       secondChoiceTeam
@@ -460,7 +460,7 @@ export function volunteerReceivedEmail(args: {
       ``,
       `If any of that is wrong, reply to this email and we'll fix it.`,
       ``,
-      `Data Community UNILAG`,
+      `Data Community, UNILAG`,
     ]
       .filter(Boolean)
       .join('\n'),
@@ -491,7 +491,7 @@ export function volunteerInterviewInviteEmail(args: {
   const firstName = fullName.trim().split(' ')[0] || 'there';
 
   return {
-    subject: `Your ${team} interview at Data Community UNILAG`,
+    subject: `Your ${team} interview at Data Community, UNILAG`,
     text: [
       `Hi ${firstName},`,
       ``,
@@ -503,7 +503,7 @@ export function volunteerInterviewInviteEmail(args: {
       ``,
       `If none of the slots work, reply to this email and we'll sort one out.`,
       ``,
-      `Data Community UNILAG`,
+      `Data Community, UNILAG`,
     ].join('\n'),
     html: renderVolunteerInvite({ fullName, team, bookingUrl }),
   };
@@ -540,7 +540,7 @@ export function volunteerWelcomeEmail(args: {
       ``,
       `Looking forward to working with you.`,
       ``,
-      `Data Community UNILAG`,
+      `Data Community, UNILAG`,
     ].join('\n'),
     html: renderVolunteerWelcome({ fullName, team, whatsappUrl, calendarUrl }),
   };
@@ -561,7 +561,7 @@ export function volunteerDeclineEmail(args: { fullName: string }) {
       ``,
       `We really appreciate your interest, and we'd love to see you apply again next session.`,
       ``,
-      `Data Community UNILAG`,
+      `Data Community, UNILAG`,
     ].join('\n'),
     html: renderVolunteerDecline({ fullName }),
   };

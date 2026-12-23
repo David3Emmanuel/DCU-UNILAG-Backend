@@ -30,7 +30,7 @@ export default ({ env }) => ({
         secure: env.bool('SMTP_SECURE', false),
       },
       settings: {
-        defaultFrom: env('MAIL_FROM', 'Data Community UNILAG <hello@example.com>'),
+        defaultFrom: env('MAIL_FROM', '"Data Community, UNILAG" <hello@example.com>'),
         defaultReplyTo: env('MAIL_REPLY_TO', env('MAIL_FROM', 'hello@example.com')),
       },
     },

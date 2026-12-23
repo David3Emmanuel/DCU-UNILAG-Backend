@@ -197,7 +197,7 @@ export async function issueMagicLink(
     await sendLoggedEmail({
       strapi,
       to: person.email,
-      subject: 'Your Data Community UNILAG sign-in link',
+      subject: 'Your Data Community, UNILAG sign-in link',
       text: [
         `Hi ${person.fullName},`,
         ``,
@@ -207,7 +207,7 @@ export async function issueMagicLink(
         ``,
         `If you didn't ask for this, ignore it. Nothing changes, and the link expires on its own.`,
         ``,
-        `Data Community UNILAG`,
+        `Data Community, UNILAG`,
       ].join('\n'),
       html: renderMagicLink({
         fullName: person.fullName,

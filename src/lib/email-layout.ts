@@ -224,7 +224,7 @@ export function renderEmail(options: EmailOptions): string {
                 : ''
             }
             <p style="margin:12px 0 0 0;font-family:${FONT};font-size:12px;line-height:1.6;color:${INK_FAINT};">
-              Data Community UNILAG · University of Lagos · <a href="https://www.datacommunityunilag.com" style="color:${BLUE};text-decoration:none;">datacommunityunilag.com</a>
+              Data Community, UNILAG · University of Lagos · <a href="https://www.datacommunityunilag.com" style="color:${BLUE};text-decoration:none;">datacommunityunilag.com</a>
             </p>
           </td>
         </tr>
@@ -287,14 +287,14 @@ export function renderVolunteerReceived(args: {
     preheader: `We have your volunteer application, ${fullName}.`,
     heading: `Thanks, ${fullName.split(' ')[0]}. Your application is in.`,
     paragraphs: [
-      `You've applied to volunteer with Data Community UNILAG. This email is your record that it arrived; nothing else is needed from you right now.`,
+      `You've applied to volunteer with Data Community, UNILAG. This email is your record that it arrived; nothing else is needed from you right now.`,
       `Applications close on ${escapeHtml(closesOn)}. Team leads read every one together, and you'll hear back by email, or on WhatsApp if you're in the community.`,
     ],
     facts,
     ctaLabel: whatsappUrl ? 'Join the WhatsApp community' : undefined,
     ctaUrl: whatsappUrl,
     footerNote:
-      'You are receiving this because you applied to volunteer. Data Community UNILAG keeps these details under the Nigeria Data Protection Act and does not share them with sponsors.',
+      'You are receiving this because you applied to volunteer. Data Community, UNILAG keeps these details under the Nigeria Data Protection Act and does not share them with sponsors.',
   });
 }
 
@@ -402,6 +402,6 @@ export function renderMagicLink(args: {
     ctaLabel: 'Sign in',
     ctaUrl: link,
     footerNote:
-      'You are receiving this because someone requested a sign-in link for this address. Data Community UNILAG will never ask you for a password.',
+      'You are receiving this because someone requested a sign-in link for this address. Data Community, UNILAG will never ask you for a password.',
   });
 }
